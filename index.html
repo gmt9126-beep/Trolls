@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Troll Ledger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a docket-style reference tool. Sticky header, search index, profile pages where every field carries a source stamp. */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --ink:#151A22; --muted:#5A6474; --line:#D9DEE6;
+  --accent:#2B45D4; --accent-soft:#E6EAFB;
+  --pub:#1F7A4D; --pub-bg:#E3F3EA;
+  --own:#2B45D4; --own-bg:#E6EAFB;
+  --ai:#7A3FC0; --ai-bg:#F0E8FA;
+  --ex:#B3261E; --ex-bg:#FBE6E4;
+  --warn:#8A5A00; --warn-bg:#FBF0D9;
+  --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1319; --surface:#171C24; --ink:#E7EBF2; --muted:#98A2B3; --line:#2A313C;
+  --accent:#8A9CFF; --accent-soft:#1F2647;
+  --pub:#5FCB93; --pub-bg:#13291F; --own:#8A9CFF; --own-bg:#1F2647;
+  --ai:#C29BF2; --ai-bg:#2A1E3D; --ex:#F2867E; --ex-bg:#3A1A18; --warn:#E8B85C; --warn-bg:#33270F;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1319; --surface:#171C24; --ink:#E7EBF2; --muted:#98A2B3; --line:#2A313C;
+  --accent:#8A9CFF; --accent-soft:#1F2647;
+  --pub:#5FCB93; --pub-bg:#13291F; --own:#8A9CFF; --own-bg:#1F2647;
+  --ai:#C29BF2; --ai-bg:#2A1E3D; --ex:#F2867E; --ex-bg:#3A1A18; --warn:#E8B85C; --warn-bg:#33270F;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* banner + header */
+.notice{background:var(--warn-bg);color:var(--warn);font-size:13.5px}
+.notice .wrap{padding-block:8px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;padding-block:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand-mark{width:22px;height:22px;border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center;font-family:var(--mono);font-size:11px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:6px 10px;border-radius:6px}
+nav a[aria-current="page"]{color:var(--ink);background:var(--accent-soft)}
+.lens{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer;user-select:none}
+.lens input{accent-color:var(--accent);width:16px;height:16px}
+
+main{padding-block:32px 64px}
+.view{display:grid;gap:28px}
+
+/* home */
+.hero{display:grid;gap:14px;max-width:760px}
+.hero h1{font-size:clamp(30px,5vw,46px)}
+.hero p{margin:0;color:var(--muted);font-size:18px;max-width:62ch}
+.search{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search input{flex:1 1 280px;min-width:0;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.search input:focus{border-color:var(--accent);outline:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:14px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.co-card{display:grid;gap:10px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);transition:border-color .15s}
+.co-card:hover{border-color:var(--accent)}
+.co-card h3{font-size:19px}
+.co-card .stats{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+.co-card .stats b{color:var(--ink);font-family:var(--mono)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:11.5px;padding:2px 8px;border-radius:4px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+
+/* key */
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.key-item{display:grid;gap:6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14.5px}
+.key-item p{margin:0;color:var(--muted)}
+
+/* stamps */
+.stamp{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;cursor:help;background:transparent}
+.stamp::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-pub{color:var(--pub)} .s-own{color:var(--own)} .s-ai{color:var(--ai)} .s-ex{color:var(--ex)} .s-warn{color:var(--warn)}
+body.lens-on .field.f-pub{background:var(--pub-bg)}
+body.lens-on .field.f-own{background:var(--own-bg)}
+body.lens-on .field.f-ai{background:var(--ai-bg)}
+body.lens-on .field.f-ex{background:var(--ex-bg)}
+body:not(.lens-on) .stamp{opacity:.85}
+
+/* profile */
+.crumb{font-size:14px}
+.profile-head{display:grid;gap:12px}
+.profile-head h1{font-size:clamp(28px,4.5vw,40px)}
+.profile-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.profile-grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.panel-h h2{font-size:17px}
+.field{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:8px;transition:background .2s}
+.field:last-child{border-bottom:0}
+.field-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.field p{margin:0}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:9px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.status{font-family:var(--mono);font-size:12px;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.st-settled{background:var(--warn-bg);color:var(--warn)}
+.st-dismissed{background:var(--pub-bg);color:var(--pub)}
+.st-open{background:var(--accent-soft);color:var(--accent)}
+.st-invalid{background:var(--ex-bg);color:var(--ex)}
+.excluded{display:grid;gap:4px;padding:12px 14px;border:1.5px dashed var(--ex);border-radius:8px;color:var(--muted);font-size:14.5px}
+.excluded strong{color:var(--ink)}
+.redact{display:inline-block;width:180px;max-width:100%;height:12px;background:repeating-linear-gradient(45deg,var(--ex) 0 4px,transparent 4px 8px);opacity:.5;border-radius:2px;vertical-align:middle}
+.why{font-size:14px;color:var(--muted)}
+.why a{font-weight:600}
+
+/* ledger + law */
+.intro{max-width:760px;display:grid;gap:10px}
+.intro h1{font-size:clamp(28px,4.5vw,40px)}
+.intro p{margin:0;color:var(--muted);font-size:17px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.verdict{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.v-use{background:var(--pub-bg);color:var(--pub)}
+.v-caution{background:var(--warn-bg);color:var(--warn)}
+.v-exclude{background:var(--ex-bg);color:var(--ex)}
+.cases{display:grid;gap:16px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:10px}
+.case h2{font-size:21px}
+.case .cite{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.case p{margin:0;max-width:70ch}
+.case .applies{padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0;font-size:15px}
+.spectrum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.spectrum>div{padding:14px;display:grid;gap:6px;border-right:1px solid var(--line);font-size:14.5px}
+.spectrum>div:last-child{border-right:0}
+.spectrum p{margin:0;color:var(--muted)}
+@media (max-width:720px){.spectrum{grid-template-columns:minmax(0,1fr)}.spectrum>div{border-right:0;border-bottom:1px solid var(--line)}.spectrum>div:last-child{border-bottom:0}}
+.bar{height:6px;border-radius:3px}
+/* directory */
+.az{display:flex;flex-wrap:wrap;gap:4px}
+.az button{font-family:var(--mono);font-size:14px;font-weight:600;min-width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.az button:hover:not([disabled]){border-color:var(--accent);color:var(--accent)}
+.az button[disabled]{opacity:.35;cursor:default}
+.dir-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.dir-layout{grid-template-columns:minmax(0,1fr)}}
+.filters-panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.filters-panel summary{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-family:var(--display);font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+.filters-panel summary::-webkit-details-marker{display:none}
+.filters-panel summary::after{content:"▾";font-size:14px;color:var(--muted);margin-left:8px}
+.filters-panel:not([open]) summary::after{content:"▸"}
+.fcount{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
+.fbody{display:grid;gap:18px;padding:4px 16px 16px;border-top:1px solid var(--line);padding-top:14px}
+.fbody fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.fbody .chip{font-size:13px;padding:4px 10px}
+.fl{display:grid;gap:6px}
+select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.clear{font:inherit;font-size:14px;font-weight:600;color:var(--accent);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline}
+.dir{display:grid;gap:14px;min-width:0}
+.dir-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dir-count{color:var(--muted);font-size:15px}
+.sortl{display:flex;align-items:center;gap:8px}
+.sortl select{width:auto}
+#results{display:grid;gap:22px}
+.group{display:grid;gap:8px;scroll-margin-top:90px}
+.group-h{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.group-h h2{font-size:26px}
+.group-h .mono{color:var(--muted);font-size:13px}
+.totop{margin-left:auto;font:inherit;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer}
+.rows{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--accent-soft)}
+.r-name{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.r-meta{display:flex;gap:14px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.r-meta b{color:var(--ink)}
+.live{font-family:var(--mono);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:4px}
+@media (max-width:640px){.row{grid-template-columns:minmax(0,1fr)}.r-meta{white-space:normal;flex-wrap:wrap}}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+footer .wrap{padding-block:20px;display:grid;gap:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="notice"><div class="wrap"><strong>Class prototype.</strong> Every company, person, patent, and lawsuit on this site is invented. Any resemblance to real entities is coincidental.</div></div>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><span class="brand-mark">TL</span>Troll Ledger</a>
+  <nav aria-label="Main">
+    <a href="#home" data-nav="home">Database</a>
+    <a href="#training" data-nav="training">Training data</a>
+    <a href="#law" data-nav="law">The law</a>
+    <a href="#about" data-nav="about">About</a>
+  </nav>
+  <label class="lens"><input type="checkbox" id="lens-toggle" checked> Source lens</label>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+<footer><div class="wrap">
+  <span>Troll Ledger · Media Law (DM-GY 7033) final project prototype · Gabriella Testani · Fall 2026</span>
+  <span>Not legal advice. Case descriptions are summaries written for a class project.</span>
+</div></footer>
+
+<script>
+const STAMPS = {
+  pub:{label:"Public record", why:"Facts drawn from government records. Facts aren't copyrightable (Feist), and court opinions and filings made by officials in their official role aren't either (Georgia v. Public.Resource.Org)."},
+  own:{label:"Original", why:"Written by this site. We own the copyright in our own selection, arrangement, and prose."},
+  ai:{label:"AI summary · public sources", why:"Generated by an AI summarizer that only reads the complaint and docket. It never sees a commercial database's summaries, which is where ROSS lost."},
+  ex:{label:"Excluded", why:"Available elsewhere, but left out on purpose because copying it would risk copyright or trademark infringement."}
+};
+function stamp(k){return `<span class="stamp s-${k}" title="${STAMPS[k].why}" tabindex="0">${STAMPS[k].label}</span>`}
+
+const COMPANIES = [
+ {slug:"quillmere", name:"Quillmere Signal LLC", tags:["Wireless","Telecom"], formed:"2019", state:"Delaware", agent:"Brightwater Registered Agents Inc.", address:"P.O. box, Wilmington, DE",
+  parents:["Quillmere Holdings II LLC","Tessbrook Capital Partners LP"], suits:47, defendants:44,
+  patents:[["FX-11 482","Method for adaptive channel handoff in a mobile network","2004","2024 (expired)"],["FX-12 907","System for signal strength reporting","2006","2026"],["FX-13 330","Low-power beacon pairing","2008","2028"]],
+  cases:[["Orrinwell Coffee Co.","E.D. Tex.","Mar 2025","settled"],["Bluepine Fitness Inc.","D. Del.","Jun 2025","dismissed"],["Harbor & Finch Retail","W.D. Tex.","Jan 2026","open"],["Kestrel Mobile Labs","E.D. Tex.","Apr 2026","open"]],
+  ai:"Quillmere sues retailers and app makers that use ordinary Bluetooth or Wi-Fi features, claiming they infringe patents it bought in 2019 from a defunct handset maker. Most complaints are nearly identical and name a single feature, such as in-store beacons. Of the cases that ended, most settled within five months. One court dismissed a case after the defendant argued the claims cover an abstract idea.",
+  note:"Its oldest patent expired in 2024, but Quillmere still sues for past damages. Expired patents can only support claims for infringement that happened while the patent was active."},
+ {slug:"tarnwick", name:"Tarnwick Patent Partners LLC", tags:["E-commerce","Payments"], formed:"2016", state:"Texas", agent:"Cedar Row Filing Services", address:"Suite address, Plano, TX",
+  parents:["Tarnwick Enforcement 4 LLC","Tarnwick Enforcement 7 LLC","Merrow Lane IP Fund"], suits:112, defendants:98,
+  patents:[["FX-20 115","Online shopping cart with saved items","2001","2021 (expired)"],["FX-20 486","Electronic receipt delivery","2003","2023 (expired)"],["FX-21 902","Method for one-page checkout","2007","2027"]],
+  cases:[["Little Ash Bakery LLC","E.D. Tex.","Nov 2024","settled"],["Northfold Outdoor Gear","N.D. Cal.","Feb 2025","invalid"],["Pemberly Pet Supply","E.D. Tex.","Aug 2025","settled"],["Vantor Home Goods","D. Del.","May 2026","open"]],
+  ai:"Tarnwick targets small online stores with demand letters about checkout and receipt features found on almost every e-commerce site. It files through numbered subsidiaries, so its campaigns look like many unrelated plaintiffs. In one case a court found the checkout patent's claims invalid as an abstract idea, after which Tarnwick dismissed several pending suits.",
+  note:"Tarnwick's demand letters usually ask for less than it would cost to file a motion to dismiss. That pricing is the business model."},
+ {slug:"lumenvale", name:"Lumenvale Holdings LLC", tags:["Smart home","IoT"], formed:"2021", state:"Delaware", agent:"Brightwater Registered Agents Inc.", address:"P.O. box, Wilmington, DE",
+  parents:["Unknown (no parent disclosed in filings)"], suits:23, defendants:23,
+  patents:[["FX-30 771","Remote control of a household appliance over a network","2009","2029"],["FX-31 044","Voice command scheduling","2011","2031"]],
+  cases:[["Glimmer Lighting Co.","W.D. Tex.","Jul 2025","settled"],["Ardent Thermostat Inc.","W.D. Tex.","Sep 2025","open"],["Corrigan Home Audio","D.N.J.","Mar 2026","open"]],
+  ai:"Lumenvale asserts two patents on controlling home devices over the internet against makers of smart bulbs, plugs, and thermostats. Its filings list no parent company, and it uses the same registered agent as Quillmere. All of its cases so far have been filed in the same two-year window.",
+  note:"Sharing a registered agent doesn't prove two companies are connected. Agents serve thousands of clients. We list it as a fact, not an accusation."},
+ {slug:"corvane", name:"Corvane Data Systems LLC", tags:["Software","Cloud"], formed:"2014", state:"Nevada", agent:"Silverpine Corporate Services", address:"Suite address, Reno, NV",
+  parents:["Halden Arch Licensing Trust"], suits:68, defendants:61,
+  patents:[["FX-40 220","Distributed file backup over a network","2002","2022 (expired)"],["FX-40 801","User authentication with a one-time code","2005","2025 (expired)"],["FX-41 377","Automated report generation from stored data","2010","2030"]],
+  cases:[["Plinth Analytics Inc.","D. Del.","Oct 2024","dismissed"],["Saffron Payroll LLC","E.D. Tex.","Jan 2025","settled"],["Wexley Health Records","D. Mass.","Jun 2025","settled"],["Ironleaf Software","E.D. Tex.","Feb 2026","open"]],
+  ai:"Corvane sues software companies over backup, login, and reporting features. Most of its patents have expired, so recent complaints seek past damages only. After a court awarded attorney's fees to one defendant in 2024, Corvane's new filings dropped by about half the next year.",
+  note:"The fee award matters because these suits work only when fighting costs more than settling. When a defendant can recover legal fees, that math changes."},
+ {slug:"pellsworth", name:"Pellsworth Innovations LLC", tags:["Food & beverage","Logistics"], formed:"2022", state:"Wyoming", agent:"Highplain Agents LLC", address:"Virtual office, Cheyenne, WY",
+  parents:["Pellsworth Holdings LLC"], suits:15, defendants:15,
+  patents:[["FX-50 618","Tracking delivery orders with a mobile device","2008","2028"],["FX-50 994","Temperature logging during transport","2010","2030"]],
+  cases:[["Sunny Row Juice Co.","D. Colo.","Apr 2025","settled"],["Marrow & Rye Meal Kits","N.D. Ill.","Nov 2025","open"],["Coldbarrow Creamery","N.D. Ill.","Jan 2026","open"]],
+  ai:"Pellsworth asserts delivery-tracking and temperature-logging patents against small food and beverage brands that ship directly to customers. Its campaign is newer and smaller than others in this database, and it tends to file outside Texas.",
+  note:"A newer entity with few cases is where public information helps most. Early targets have no track record to look up."},
+ {slug:"fennick", name:"Fennick Ridge IP LLC", tags:["Retail","Point of sale"], formed:"2017", state:"Texas", agent:"Cedar Row Filing Services", address:"Suite address, Frisco, TX",
+  parents:["Merrow Lane IP Fund"], suits:39, defendants:37,
+  patents:[["FX-60 140","Loyalty points at a point-of-sale terminal","2005","2025 (expired)"],["FX-60 532","QR code payment at checkout","2009","2029"]],
+  cases:[["Tilly's Corner Market","E.D. Tex.","Dec 2024","settled"],["Ostrowe Hardware","W.D. Tex.","Jul 2025","dismissed"],["Bramlett Bookshop","E.D. Tex.","Mar 2026","open"]],
+  ai:"Fennick Ridge targets independent retailers that offer loyalty programs or QR code payments. Business filings show it shares an investment fund with Tarnwick Patent Partners. Most defendants are single-location shops.",
+  note:"Both Fennick Ridge and Tarnwick list Merrow Lane IP Fund in their public filings. That link is visible only when the records are put side by side, which is the kind of original arrangement this site adds."}
+];
+
+/* ---------- Generated fictional companies ---------- */
+const IND = {
+ "Wireless":{topic:"wireless connectivity",targets:"retailers and app makers that use standard Bluetooth or Wi-Fi features",pats:["Device pairing over a short-range radio link","Adaptive signal handoff between access points","Location reporting from a wireless beacon"]},
+ "Telecom":{topic:"network messaging",targets:"carriers, VoIP providers, and messaging apps",pats:["Routing a call over a data network","Delivery receipts for text messages","Group messaging session management"]},
+ "E-commerce":{topic:"online shopping features",targets:"small online stores",pats:["Product recommendations based on browsing history","Saved shopping cart across sessions","Order status notifications by email"]},
+ "Payments":{topic:"digital payment methods",targets:"merchants and payment apps",pats:["Tokenized card payment on a mobile device","Splitting a bill among several users","Recurring billing with automatic retry"]},
+ "Smart home":{topic:"connected home devices",targets:"makers of smart bulbs, plugs, and thermostats",pats:["Scheduling a household device from a phone","Grouping devices into rooms","Energy usage reporting for appliances"]},
+ "IoT":{topic:"sensor networks",targets:"hardware startups and equipment makers",pats:["Low-power sensor data upload","Firmware update over a wireless network","Remote device health monitoring"]},
+ "Software":{topic:"common software features",targets:"SaaS companies",pats:["Collaborative document editing","Role-based access control","Automated data export to a spreadsheet"]},
+ "Cloud":{topic:"cloud storage and hosting",targets:"hosting providers and cloud software vendors",pats:["Distributed file synchronization","Virtual server provisioning on demand","Encrypted backup to remote storage"]},
+ "Food & beverage":{topic:"ordering and delivery",targets:"restaurants and direct-to-consumer food brands",pats:["Online menu ordering with pickup time","Loyalty rewards tied to a mobile order","Recipe kit subscription management"]},
+ "Logistics":{topic:"shipment tracking",targets:"shipping, freight, and delivery companies",pats:["Package tracking with a mobile scan","Route optimization for delivery vehicles","Warehouse inventory location tagging"]},
+ "Retail":{topic:"in-store technology",targets:"independent retailers",pats:["Inventory lookup at a store kiosk","Digital coupon redemption at checkout","Shelf price display updates"]},
+ "Point of sale":{topic:"checkout systems",targets:"shops and restaurants using tablet registers",pats:["QR code payment at checkout","Tipping prompt on a payment terminal","Receipt delivery by text message"]},
+ "Health tech":{topic:"digital health features",targets:"telehealth platforms and fitness apps",pats:["Remote patient check-in by video","Medication reminder notifications","Step count sharing between users"]},
+ "Automotive":{topic:"connected vehicle features",targets:"automakers, dealers, and parts suppliers",pats:["Vehicle location reporting to an owner's phone","Remote engine start from an app","Diagnostic code upload over a cellular link"]},
+ "Fintech":{topic:"online banking features",targets:"neobanks, lenders, and budgeting apps",pats:["Account aggregation across banks","Instant credit decision from application data","Spending categorization of transactions"]},
+ "Media & streaming":{topic:"video and audio delivery",targets:"streaming services and podcast apps",pats:["Adaptive bitrate video playback","Resume playback across devices","Playlist generation from listening history"]},
+ "Gaming":{topic:"online game features",targets:"independent game studios",pats:["In-game item purchase","Matchmaking players by skill rating","Leaderboard updates over a network"]},
+ "Education":{topic:"online learning tools",targets:"edtech startups and tutoring services",pats:["Online quiz with automatic grading","Progress tracking for a course","Live virtual classroom session"]},
+ "Hospitality":{topic:"booking and guest services",targets:"hotels, rentals, and travel sites",pats:["Online room reservation with deposit","Mobile check-in and digital room key","Dynamic pricing based on demand"]},
+ "Manufacturing":{topic:"factory automation",targets:"small manufacturers and machine builders",pats:["Machine status monitoring dashboard","Barcode tracking of parts on a line","Predictive maintenance alert"]}
+};
+const RAW = `Abbotsgate Wireless LLC|Wireless,Retail|Delaware|2018|54
+Alderwyn Licensing LLC|Software,Cloud|Texas|2013|131
+Ambervault Systems LLC|Fintech,Software|Nevada|2020|19
+Ashcombe Data Holdings LLC|Cloud,Software|Delaware|2015|77
+Belfry Point IP LLC|Telecom,Wireless|Texas|2017|62
+Birchmont Telematics LLC|Automotive,IoT|Delaware|2019|28
+Brackenhurst Commerce LLC|E-commerce,Payments|Texas|2016|95
+Calloway Mesa Patents LLC|Hospitality,Payments|Nevada|2021|12
+Cindergate Media LLC|Media & streaming|Delaware|2014|86
+Copperleigh Health Systems LLC|Health tech,Software|Wyoming|2022|9
+Darrowfield Logistics LLC|Logistics,IoT|Texas|2018|41
+Delmont Arc Innovations LLC|Manufacturing,IoT|Delaware|2012|58
+Dunmore Quay Licensing LLC|Telecom|Texas|2011|143
+Elkhaven Payments LLC|Payments,Point of sale|Delaware|2019|47
+Embervale Gaming IP LLC|Gaming,Media & streaming|Nevada|2020|22
+Fairholt Signal LLC|Wireless,Smart home|Texas|2017|69
+Foxbury Learning Systems LLC|Education,Software|Delaware|2021|16
+Gallowmere Auto Tech LLC|Automotive|Texas|2015|73
+Grantham Veil Holdings LLC|E-commerce,Retail|Wyoming|2023|7
+Hartswell Cloud LLC|Cloud|Delaware|2016|38
+Hollingrove Hospitality IP LLC|Hospitality|Texas|2018|34
+Ivorstone Manufacturing IP LLC|Manufacturing|Nevada|2014|26
+Jessamine Ridge LLC|Food & beverage,E-commerce|Delaware|2022|14
+Juniper Hollow Patents LLC|Smart home,IoT|Texas|2019|51
+Kelderwick Fintech LLC|Fintech,Payments|Delaware|2017|88
+Kingsreach Retail Systems LLC|Retail,Point of sale|Texas|2013|102
+Larkspire Streaming LLC|Media & streaming|Delaware|2018|44
+Loxley Bend IP LLC|Software|Wyoming|2021|11
+Marlowe Crest Technologies LLC|Telecom,Software|Texas|2012|118
+Mossgrave Telecom LLC|Telecom,Wireless|Delaware|2016|57
+Netherby Point of Sale LLC|Point of sale,Food & beverage|Texas|2019|36
+Northcairn Holdings LLC|Logistics,Retail|Delaware|2015|64
+Oakhurst Lantern LLC|Smart home|Nevada|2020|25
+Orrin Vale Health IP LLC|Health tech|Delaware|2017|49
+Penrose Hollow Logistics LLC|Logistics|Texas|2022|18
+Ravenmoor Auto Licensing LLC|Automotive,Wireless|Delaware|2014|81
+Rookfield Education IP LLC|Education|Texas|2019|21
+Saltmarsh Cloud Holdings LLC|Cloud,Software|Delaware|2013|97
+Stellbrook Devices LLC|IoT,Health tech|Nevada|2021|15
+Thistlewood Payments LLC|Payments,E-commerce|Texas|2015|109
+Underhill Arc LLC|Gaming|Delaware|2022|8
+Vexmoor Signal LLC|Wireless,Telecom|Texas|2010|156
+Wrenfield Commerce LLC|E-commerce|Delaware|2018|66
+Yarrowby Food Tech LLC|Food & beverage,Logistics|Wyoming|2020|23
+Zephyrline IoT LLC|IoT,Smart home|Delaware|2019|39`;
+(function(){
+  const AGENTS=["Brightwater Registered Agents Inc.","Cedar Row Filing Services","Silverpine Corporate Services","Highplain Agents LLC","Lantern Street Agents Co."];
+  const ADDR={Delaware:"P.O. box, Wilmington, DE",Texas:"Suite address, Plano, TX",Nevada:"Suite address, Reno, NV",Wyoming:"Virtual office, Cheyenne, WY"};
+  const FUNDS=["Merrow Lane IP Fund","Halden Arch Licensing Trust","Tessbrook Capital Partners LP","Coldwater Point Patent Fund","Sterling Fold Assets LP"];
+  const D1=["Alder","Bramble","Cobalt","Dovetail","Ember","Fieldstone","Gable","Hearth","Inkwell","Kettle","Linden","Maple","Nimbus","Orchard","Pinecrest","Quarry","Rowan","Saddle","Tidewater","Upland","Verity","Willow","Yardley"];
+  const D2=["Coffee Co.","Outfitters","Software Inc.","Health LLC","Bakery","Labs","Home Goods","Logistics","Pet Supply","Bookshop","Motors","Studios","Market","Analytics","Learning Co.","Hotel Group"];
+  const COURTS=["E.D. Tex.","W.D. Tex.","D. Del.","N.D. Cal.","D.N.J.","N.D. Ill.","D. Colo.","D. Mass."];
+  const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const STAT=["settled","settled","settled","dismissed","open","open","invalid"];
+  function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+  RAW.split("\n").forEach(line=>{
+    const [name,tagStr,state,formed,suitStr]=line.split("|");
+    const tags=tagStr.split(","), suits=+suitStr, r=rng(name), pick=a=>a[Math.floor(r()*a.length)];
+    const ind=IND[tags[0]];
+    const npat=2+Math.floor(r()*2);
+    const titles=[...ind.pats].sort(()=>r()-.5).slice(0,npat);
+    const patents=titles.map(t=>{const f=2000+Math.floor(r()*15),e=f+20;return["FX-"+(10+Math.floor(r()*89))+" "+String(Math.floor(r()*1000)).padStart(3,"0"),t,String(f),e<2026?e+" (expired)":String(e)]});
+    const ncase=3+Math.floor(r()*2), cases=[];
+    for(let i=0;i<ncase;i++){const y=Math.max(+formed+1,2023)+Math.floor(r()*Math.min(4,2027-Math.max(+formed+1,2023)));cases.push([pick(D1)+" "+pick(D2),pick(COURTS),pick(MON)+" "+Math.min(y,2026),pick(STAT)])}
+    const nparent=1+Math.floor(r()*2), parents=[];
+    if(r()<.15)parents.push("Unknown (no parent disclosed in filings)");else{parents.push(name.replace(/ LLC$/,"")+" Holdings II LLC");if(nparent>1)parents.push(pick(FUNDS))}
+    const expired=patents.filter(p=>p[3].includes("expired")).length;
+    const settled=cases.filter(c=>c[3]==="settled").length;
+    const ai=`${name.replace(/ LLC$/,"")} asserts ${patents.length} patents on ${ind.topic} against ${ind.targets}. Its complaints follow a common template and focus on one widely used feature. Of the ${ncase} recent cases shown, ${settled} settled before any ruling on whether the patents are valid.`;
+    const note=expired?`${expired} of its patents ${expired>1?"have":"has"} expired, so claims on ${expired>1?"those patents":"that patent"} can only seek damages for the period when ${expired>1?"they were":"it was"} active.`:(parents[0].startsWith("Unknown")?"Its filings name no parent company. When ownership is hidden, the patents and case history are the most useful public facts.":`Its filings list ${parents[parents.length-1]} as an owner. Tracing that link across filings is part of what this database adds.`);
+    COMPANIES.push({slug:name.toLowerCase().replace(/ llc$/,"").replace(/[^a-z]+/g,"-").replace(/-$/,""),name,tags,formed,state,agent:pick(AGENTS),address:ADDR[state],parents,suits,defendants:Math.max(1,suits-Math.floor(r()*Math.min(10,suits))),patents,cases,ai,note});
+  });
+  COMPANIES.sort((a,b)=>a.name.localeCompare(b.name));
+  COMPANIES.forEach(c=>c.active=c.cases.some(k=>k[3]==="open"));
+})();
+
+const LEDGER = [
+ {src:"Federal court opinions, complaints, and dockets", v:"use", why:"Opinions are written by judges in their official role, so no one owns copyright in them. Filings supply facts.", c:"Georgia v. Public.Resource.Org; Feist"},
+ {src:"USPTO patent grants and assignment records", v:"use", why:"Works of the U.S. government aren't protected by copyright, and ownership records are facts.", c:"17 U.S.C. § 105; Feist"},
+ {src:"State business registrations", v:"use", why:"Formation dates, registered agents, and parent companies are facts.", c:"Feist"},
+ {src:"Troll Ledger's own notes and summaries", v:"use", why:"We wrote them, so we own them and can train on them.", c:"—"},
+ {src:"An academic litigation dataset's raw facts", v:"caution", why:"The facts are free to use, but the dataset's selection and arrangement may be protected, and its license may add limits. Take facts, not structure.", c:"Feist"},
+ {src:"Public posts about demand letters on a social platform", v:"caution", why:"One court held a platform couldn't use its terms of service to block scraping of public data. But each post still belongs to the person who wrote it, and that was a district court ruling.", c:"X Corp. v. Bright Data"},
+ {src:"News articles about lawsuits", v:"caution", why:"Courts have found some AI training on full texts to be fair use, depending on how copies were obtained and whether the output harms the original's market. We link to articles instead of training on them.", c:"Bartz v. Anthropic; Kadrey v. Meta"},
+ {src:"A commercial legal database's headnotes and case summaries", v:"exclude", why:"Editorial summaries are original expression. Copying them to train a competing research tool was held not to be fair use.", c:"Thomson Reuters v. ROSS"},
+ {src:"A commercial patent analytics service's risk scores", v:"exclude", why:"Same reasoning as ROSS. Our tool would compete with theirs for the same users.", c:"Thomson Reuters v. ROSS"},
+ {src:"Pirated copies of patent law treatises", v:"exclude", why:"The court that found training on purchased books to be fair use did not extend that to building a library from pirated copies.", c:"Bartz v. Anthropic"},
+ {src:"Company logos and branding", v:"exclude", why:"Naming a company to identify it is generally allowed, but reproducing its logo can raise trademark issues. Text names only.", c:"Trademark (nominative use)"}
+];
+
+const CASES = [
+ {name:"Thomson Reuters v. ROSS Intelligence", cite:"Thomson Reuters Enter. Ctr. GmbH v. ROSS Intel. Inc., No. 25-2153 (3d Cir. Sept. 29, 2026)",
+  what:"ROSS built an AI legal research tool trained on material derived from 2,243 Westlaw headnotes. The Third Circuit held the headnotes are original enough to be copyrighted, and that ROSS's use was not fair use: it was commercial, barely transformative, copied each headnote whole, and threatened Westlaw's market, including a market for licensing headnotes as AI training data. The court noted ROSS didn't need the headnotes, since the court opinions were free.",
+  applies:"This sets the line for the whole site. Troll Ledger's AI only reads primary sources, and every competitor's summary is marked Excluded."},
+ {name:"Bartz v. Anthropic", cite:"Bartz v. Anthropic PBC, 787 F. Supp. 3d 1007 (N.D. Cal. 2025)",
+  what:"Authors sued over books used to train AI models. The court found training on lawfully purchased books was fair use because the use was highly transformative, but it treated keeping a library of pirated copies differently. The case later settled.",
+  applies:"How the data is obtained matters, not only what is done with it. The training ledger tracks where each source comes from."},
+ {name:"Kadrey v. Meta Platforms", cite:"Kadrey v. Meta Platforms, Inc., 788 F. Supp. 3d 1026 (N.D. Cal. 2025)",
+  what:"Thirteen authors sued over books used to train Meta's Llama models. The court granted Meta summary judgment on fair use, but stressed the ruling was narrow and turned on the authors' failure to show market harm.",
+  applies:"Market harm can decide fair use. ROSS competed directly with Westlaw; Meta's model didn't replace the books. Troll Ledger avoids training on anything it would compete with."},
+ {name:"X Corp. v. Bright Data", cite:"X Corp. v. Bright Data Ltd., No. C 23-03698 WHA, 2024 WL 2113859 (N.D. Cal. May 9, 2024)",
+  what:"X sued a data company for scraping public posts against its terms of service. The court held those contract claims conflicted with the Copyright Act, since a platform can't use its own rules to create rights over public data that copyright doesn't give it.",
+  applies:"Collecting public facts is governed by copyright law, not by a site's terms alone. Since it's a district court ruling, scraped sources stay in the Caution column."}
+];
+const FOUNDATIONS = [
+ ["Feist Publications v. Rural Telephone Service","499 U.S. 340 (1991)","Facts can't be copyrighted, but an original selection and arrangement of facts can be."],
+ ["Georgia v. Public.Resource.Org","590 U.S. 255 (2020)","Officials who make law, including judges, can't hold copyright in works they create as part of that job."]
+];
+
+const app = document.getElementById("app");
+let query = "", ledgerFilter = "all";
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const F = {inds:new Set(), state:"any", activity:"any", size:"any", era:"any", sort:"az"};
+const SIZES = {any:["Any number",0,1e9], small:["Under 25",0,24], mid:["25 to 74",25,74], large:["75 or more",75,1e9]};
+const ERAS = {any:"Any year", old:"Before 2015", mid:"2015 to 2019", new:"2020 or later"};
+
+function viewHome(){
+  const inds = [...new Set(COMPANIES.flatMap(c=>c.tags))].sort();
+  const states = [...new Set(COMPANIES.map(c=>c.state))].sort();
+  const opt = (obj,cur)=>Object.entries(obj).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${Array.isArray(v)?v[0]:v}</option>`).join("");
+  app.innerHTML = `<section class="view">
+    <div class="hero">
+      <span class="label">Patent assertion entity database</span>
+      <h1>Know who sent the demand letter.</h1>
+      <p>Look up the companies behind patent lawsuits: the patents they assert, who they've sued, and the shell entities they file through. Every field shows where it came from and whether we can legally use it.</p>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Search by company, patent, parent, or industry" aria-label="Search companies" value="${esc(query)}">
+    </div>
+    <nav class="az" id="az" aria-label="Jump to letter"></nav>
+    <div class="dir-layout">
+      <details class="filters-panel" id="fp" open>
+        <summary><span>Filters</span><span class="fcount" id="fcount"></span></summary>
+        <div class="fbody">
+          <fieldset><legend class="label">Industry</legend>
+            <div class="chips">${inds.map(t=>`<button class="chip" data-ind="${esc(t)}" aria-pressed="${F.inds.has(t)}">${esc(t)}</button>`).join("")}</div>
+          </fieldset>
+          <label class="fl"><span class="label">State of formation</span>
+            <select id="f-state"><option value="any">Any state</option>${states.map(s=>`<option${s===F.state?" selected":""}>${s}</option>`).join("")}</select></label>
+          <label class="fl"><span class="label">Lawsuits filed</span><select id="f-size">${opt(SIZES,F.size)}</select></label>
+          <label class="fl"><span class="label">Formed</span><select id="f-era">${opt(ERAS,F.era)}</select></label>
+          <fieldset><legend class="label">Litigation status</legend>
+            <div class="seg">${[["any","All"],["open","Has open cases"],["quiet","No open cases"]].map(([k,v])=>`<button class="chip" data-act="${k}" aria-pressed="${F.activity===k}">${v}</button>`).join("")}</div>
+          </fieldset>
+          <button class="clear" id="f-clear">Clear all filters</button>
+        </div>
+      </details>
+      <div class="dir">
+        <div class="dir-bar">
+          <span id="count" class="dir-count" aria-live="polite"></span>
+          <label class="sortl"><span class="label">Sort</span>
+            <select id="f-sort"><option value="az"${F.sort==="az"?" selected":""}>A to Z</option><option value="za"${F.sort==="za"?" selected":""}>Z to A</option><option value="suits"${F.sort==="suits"?" selected":""}>Most lawsuits</option><option value="newest"${F.sort==="newest"?" selected":""}>Newest formed</option></select></label>
+        </div>
+        <div id="results"></div>
+      </div>
+    </div>
+    <div style="display:grid;gap:12px">
+      <span class="label">How to read the source stamps</span>
+      <div class="key">${Object.keys(STAMPS).map(k=>`<div class="key-item">${stamp(k)}<p>${STAMPS[k].why}</p></div>`).join("")}</div>
+    </div>
+  </section>`;
+  try{if(window.matchMedia("(max-width:820px)").matches && !activeFilterCount()) document.getElementById("fp").open=false}catch(e){}
+  document.getElementById("q").addEventListener("input",e=>{query=e.target.value;renderResults()});
+  app.querySelectorAll("[data-ind]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.ind;F.inds.has(t)?F.inds.delete(t):F.inds.add(t);b.setAttribute("aria-pressed",F.inds.has(t));renderResults()}));
+  app.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{F.activity=b.dataset.act;app.querySelectorAll("[data-act]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderResults()}));
+  [["f-state","state"],["f-size","size"],["f-era","era"],["f-sort","sort"]].forEach(([id,k])=>document.getElementById(id).addEventListener("change",e=>{F[k]=e.target.value;renderResults()}));
+  document.getElementById("f-clear").addEventListener("click",()=>{F.inds.clear();F.state="any";F.activity="any";F.size="any";F.era="any";query="";viewHome()});
+  renderResults();
+}
+function activeFilterCount(){return F.inds.size+(F.state!=="any")+(F.activity!=="any")+(F.size!=="any")+(F.era!=="any")}
+function renderResults(){
+  const q = query.trim().toLowerCase(), sz = SIZES[F.size];
+  let list = COMPANIES.filter(c=>{
+    const hay = [c.name,...c.tags,...c.parents,c.state,...c.patents.flat()].join(" ").toLowerCase();
+    const y = +c.formed;
+    return (!q||hay.includes(q))
+      && (!F.inds.size||c.tags.some(t=>F.inds.has(t)))
+      && (F.state==="any"||c.state===F.state)
+      && (c.suits>=sz[1]&&c.suits<=sz[2])
+      && (F.era==="any"||(F.era==="old"&&y<2015)||(F.era==="mid"&&y>=2015&&y<=2019)||(F.era==="new"&&y>=2020))
+      && (F.activity==="any"||(F.activity==="open"?c.active:!c.active));
+  });
+  if(F.sort==="za")list.reverse();
+  if(F.sort==="suits")list=[...list].sort((a,b)=>b.suits-a.suits);
+  if(F.sort==="newest")list=[...list].sort((a,b)=>b.formed-a.formed||a.name.localeCompare(b.name));
+  const n = activeFilterCount();
+  document.getElementById("fcount").textContent = n?`${n} active`:"";
+  document.getElementById("count").textContent = `Showing ${list.length} of ${COMPANIES.length} companies`;
+  const alpha = F.sort==="az"||F.sort==="za";
+  const letters = new Set(list.map(c=>c.name[0].toUpperCase()));
+  document.getElementById("az").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(L=>`<button data-l="${L}" ${alpha&&letters.has(L)?"":"disabled"} aria-label="Jump to ${L}">${L}</button>`).join("");
+  document.querySelectorAll("#az button:not([disabled])").forEach(b=>b.addEventListener("click",()=>{const g=document.getElementById("L-"+b.dataset.l);if(g)g.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}));
+  const row = c=>`<a class="row" href="#c-${c.slug}">
+      <span class="r-name">${esc(c.name)}${c.active?'<span class="live" title="Has open cases">Open cases</span>':""}</span>
+      <span class="tags r-tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</span>
+      <span class="r-meta mono"><span><b>${c.suits}</b> suits</span><span>${c.state}</span><span>est. ${c.formed}</span></span>
+    </a>`;
+  const el = document.getElementById("results");
+  if(!list.length){el.innerHTML=`<div class="empty">No companies match these filters${q?` and “${esc(query)}”`:""}. Try removing a filter or searching an industry like “Payments”.</div>`;return}
+  if(alpha){
+    const groups={}; list.forEach(c=>{const L=c.name[0].toUpperCase();(groups[L]=groups[L]||[]).push(c)});
+    el.innerHTML = Object.keys(groups).map(L=>`<section class="group" id="L-${L}">
+      <div class="group-h"><h2>${L}</h2><span class="mono">${groups[L].length}</span><button class="totop" data-top>Index ↑</button></div>
+      <div class="rows">${groups[L].map(row).join("")}</div></section>`).join("");
+    el.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>document.getElementById("az").scrollIntoView({behavior:"smooth",block:"center"})));
+  } else el.innerHTML = `<div class="rows">${list.map(row).join("")}</div>`;
+}
+
+function viewCompany(slug){
+  const c = COMPANIES.find(x=>x.slug===slug);
+  if(!c){app.innerHTML=`<div class="empty">That company isn't in the database. <a href="#home">Back to search</a></div>`;return}
+  const st = {settled:"st-settled",dismissed:"st-dismissed",open:"st-open",invalid:"st-invalid"};
+  const stLabel = {settled:"Settled",dismissed:"Dismissed",open:"Open",invalid:"Claims invalid"};
+  app.innerHTML = `<section class="view">
+    <a class="crumb" href="#home">← All companies</a>
+    <div class="profile-head">
+      <h1>${esc(c.name)}</h1>
+      <div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    </div>
+    <div class="profile-grid">
+      <div style="display:grid;gap:20px;min-width:0">
+        <div class="panel">
+          <div class="panel-h"><h2>Summary</h2></div>
+          <div class="field f-ai"><div class="field-top"><span class="label">Litigation pattern</span>${stamp("ai")}</div><p>${esc(c.ai)}</p><span class="why">Sources read: complaints and docket entries only.</span></div>
+          <div class="field f-own"><div class="field-top"><span class="label">Editor's note</span>${stamp("own")}</div><p>${esc(c.note)}</p></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>Patents asserted</h2>${stamp("pub")}</div>
+          <div class="field f-pub" style="padding:0"><div class="tbl-wrap"><table>
+            <thead><tr><th>No.</th><th>Title</th><th>Filed</th><th>Expires</th></tr></thead>
+            <tbody>${c.patents.map(p=>`<tr><td class="mono">${p[0]}</td><td>${esc(p[1])}</td><td class="mono">${p[2]}</td><td class="mono">${p[3]}</td></tr>`).join("")}</tbody>
+          </table></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>Recent lawsuits</h2>${stamp("pub")}</div>
+          <div class="field f-pub" style="padding:0"><div class="tbl-wrap"><table>
+            <thead><tr><th>Defendant</th><th>Court</th><th>Filed</th><th>Status</th></tr></thead>
+            <tbody>${c.cases.map(k=>`<tr><td>${esc(k[0])}</td><td class="mono">${k[1]}</td><td class="mono">${k[2]}</td><td><span class="status ${st[k[3]]}">${stLabel[k[3]]}</span></td></tr>`).join("")}</tbody>
+          </table></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>Left out on purpose</h2>${stamp("ex")}</div>
+          <div class="field f-ex" style="display:grid;gap:10px">
+            <div class="excluded"><strong>Company logo</strong><span class="redact" aria-hidden="true"></span><span>Shown as text only. Reproducing a logo can raise trademark issues even when naming the company is fine.</span></div>
+            <div class="excluded"><strong>Case summaries from a commercial legal database</strong><span class="redact" aria-hidden="true"></span><span>Their headnotes are protected expression. <a href="#law">See Thomson Reuters v. ROSS.</a></span></div>
+            <div class="excluded"><strong>Risk score from a paid patent analytics service</strong><span class="redact" aria-hidden="true"></span><span>A competing product's original analysis. Copying it would serve the same purpose as the original.</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;gap:20px;min-width:0">
+        <div class="panel">
+          <div class="panel-h"><h2>At a glance</h2></div>
+          <div class="field f-pub"><div class="field-top"><span class="label">Court records</span>${stamp("pub")}</div>
+            <dl class="dl"><dt>Lawsuits filed</dt><dd class="mono">${c.suits}</dd><dt>Defendants</dt><dd class="mono">${c.defendants}</dd></dl></div>
+          <div class="field f-pub"><div class="field-top"><span class="label">State filings</span>${stamp("pub")}</div>
+            <dl class="dl"><dt>Formed</dt><dd class="mono">${c.formed}</dd><dt>State</dt><dd>${c.state}</dd><dt>Agent</dt><dd>${esc(c.agent)}</dd><dt>Address</dt><dd>${esc(c.address)}</dd></dl></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>Linked entities</h2></div>
+          <div class="field f-own"><div class="field-top"><span class="label">Our arrangement of public filings</span>${stamp("own")}</div>
+            <ul style="margin:0;padding-left:18px">${c.parents.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+            <span class="why">Each name is a public fact. Connecting them across filings is the original selection and arrangement this site adds (<a href="#law">Feist</a>).</span></div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function viewTraining(){
+  const counts = {use:0,caution:0,exclude:0}; LEDGER.forEach(r=>counts[r.v]++);
+  const vLabel = {use:"Use",caution:"Caution",exclude:"Exclude"};
+  const rows = LEDGER.filter(r=>ledgerFilter==="all"||r.v===ledgerFilter);
+  app.innerHTML = `<section class="view">
+    <div class="intro">
+      <span class="label">Training data ledger</span>
+      <h1>What our AI may read, and why.</h1>
+      <p>The summaries on this site come from an AI model. Every source it could learn from is listed here with a decision and the case behind it. The line between public facts and someone else's protected work is the subject of this whole project.</p>
+    </div>
+    <div class="spectrum" aria-label="Sources from safest to riskiest">
+      <div><span class="bar" style="background:var(--pub)"></span><strong>Government records</strong><p>Free to use. No one owns the law or the facts in it.</p></div>
+      <div><span class="bar" style="background:var(--own)"></span><strong>Our own writing</strong><p>Ours to use. We made it.</p></div>
+      <div><span class="bar" style="background:var(--warn)"></span><strong>Others' compilations</strong><p>Facts yes, structure no. Check the license.</p></div>
+      <div><span class="bar" style="background:var(--ex)"></span><strong>Others' summaries</strong><p>Protected expression. Off limits.</p></div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter sources">
+      ${[["all","All",LEDGER.length],["use","Use",counts.use],["caution","Caution",counts.caution],["exclude","Exclude",counts.exclude]].map(f=>`<button class="chip" data-f="${f[0]}" aria-pressed="${ledgerFilter===f[0]}">${f[1]} · ${f[2]}</button>`).join("")}
+    </div>
+    <div class="panel"><div class="tbl-wrap"><table>
+      <thead><tr><th>Source</th><th>Decision</th><th>Reason</th><th>Authority</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td><strong>${esc(r.src)}</strong></td><td><span class="verdict v-${r.v}">${vLabel[r.v]}</span></td><td>${esc(r.why)}</td><td class="mono" style="font-size:12.5px">${esc(r.c)}</td></tr>`).join("")}</tbody>
+    </table></div></div>
+  </section>`;
+  app.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{ledgerFilter=b.dataset.f;viewTraining()}));
+}
+
+function viewLaw(){
+  app.innerHTML = `<section class="view">
+    <div class="intro">
+      <span class="label">The law behind the design</span>
+      <h1>Four decisions that shaped this site.</h1>
+      <p>Courts are still working out how copyright applies to AI training. These rulings explain each choice Troll Ledger makes about what to collect, what to write itself, and what to leave out.</p>
+    </div>
+    <div class="cases">${CASES.map(k=>`<article class="case">
+      <h2>${esc(k.name)}</h2><span class="cite">${esc(k.cite)}</span>
+      <p>${esc(k.what)}</p>
+      <div class="applies"><strong>On this site:</strong> ${esc(k.applies)}</div>
+    </article>`).join("")}</div>
+    <div style="display:grid;gap:12px">
+      <span class="label">Foundations</span>
+      <div class="key">${FOUNDATIONS.map(f=>`<div class="key-item"><strong>${esc(f[0])}</strong><span class="mono" style="font-size:12.5px;color:var(--muted)">${esc(f[1])}</span><p>${esc(f[2])}</p></div>`).join("")}</div>
+    </div>
+  </section>`;
+}
+
+function viewAbout(){
+  app.innerHTML = `<section class="view"><div class="intro">
+    <span class="label">About this prototype</span>
+    <h1>A database that shows its own sources.</h1>
+    <p>Patent assertion entities often file through shell companies, which makes it hard for a small business to know who it's facing. A public database could help. But building one raises its own question: when you collect information from other places, where does using public facts end and copying someone else's work begin?</p>
+    <p>Troll Ledger answers that question in its design. Each piece of information carries a stamp showing its source, the training data ledger lists what the AI summarizer may and may not read, and excluded material is shown as a gap instead of hidden.</p>
+    <p>Turn off the <strong>Source lens</strong> in the header to see the site the way a regular visitor would.</p>
+    <p class="why">Everything here is invented for a Media Law class at NYU Tandon. No real companies, patents, or lawsuits are described.</p>
+  </div></section>`;
+}
+
+function route(){
+  const h = location.hash.replace("#","") || "home";
+  let nav = h;
+  if(h.startsWith("c-")){viewCompany(h.slice(2));nav="home"}
+  else if(h==="training")viewTraining();
+  else if(h==="law")viewLaw();
+  else if(h==="about")viewAbout();
+  else {viewHome();nav="home"}
+  document.querySelectorAll("[data-nav]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.nav===nav)||a.removeAttribute("aria-current"));
+  document.querySelectorAll("[data-nav]").forEach(a=>{if(a.dataset.nav===nav)a.setAttribute("aria-current","page")});
+  window.scrollTo(0,0);
+}
+const lens = document.getElementById("lens-toggle");
+try{const s=localStorage.getItem("tl-lens");if(s!==null)lens.checked=s==="1"}catch(e){}
+document.body.classList.toggle("lens-on",lens.checked);
+lens.addEventListener("change",()=>{document.body.classList.toggle("lens-on",lens.checked);try{localStorage.setItem("tl-lens",lens.checked?"1":"0")}catch(e){}});
+window.addEventListener("hashchange",route);
+route();
+</script>
+
+</body>
+</html>
