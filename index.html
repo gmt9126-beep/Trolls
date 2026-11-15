@@ -36,6 +36,7 @@
   --ai:#C29BF2; --ai-bg:#2A1E3D; --ex:#F2867E; --ex-bg:#3A1A18; --warn:#E8B85C; --warn-bg:#33270F;
   color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 a{color:var(--accent)}
@@ -184,11 +185,56 @@ select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line)
 .row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .row:last-child{border-bottom:0}
 .row:hover{background:var(--accent-soft)}
-.r-name{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.r-name{font-weight:700;font-size:16px;display:flex;align-items:center;gap:12px;min-width:0}
+.r-nt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.logo{flex:none;display:block}
+.ph-row{display:flex;align-items:center;gap:16px}
+.ph-row h1{min-width:0}
 .r-meta{display:flex;gap:14px;font-size:12.5px;color:var(--muted);white-space:nowrap}
 .r-meta b{color:var(--ink)}
 .live{font-family:var(--mono);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:4px}
 @media (max-width:640px){.row{grid-template-columns:minmax(0,1fr)}.r-meta{white-space:normal;flex-wrap:wrap}}
+/* discussion */
+.disc{overflow:visible}
+.disc-note{padding:10px 16px;font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.disc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.btn{font:inherit;font-weight:600;font-size:14.5px;padding:8px 14px;border-radius:999px;border:0;background:var(--accent);color:var(--surface);cursor:pointer}
+.link{font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer}
+.link:hover{color:var(--accent)}
+.tform,.rform{display:grid;gap:12px;padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.rform{border:1px solid var(--line);border-radius:8px;margin-top:8px}
+textarea,.tform input,.rform input:not([type=checkbox]){font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;resize:vertical}
+.idrow{display:grid;gap:10px}
+.check{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+.rules{margin:0;font-size:13px;color:var(--muted)}
+.frow{display:flex;gap:14px;align-items:center}
+.threads{display:grid}
+.thread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.thread:last-child{border-bottom:0}
+.tmain{display:grid;gap:8px;min-width:0}
+.tmain h3{font-size:18px;font-family:var(--display)}
+.tmain p,.rbody p{margin:0;max-width:72ch}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.who{font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+.anon-dot{width:14px;height:14px;border-radius:50%;background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 4px);border:1px solid var(--muted)}
+.role{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bg);border:1px solid var(--line)}
+.op{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:4px}
+.op.mine{color:var(--pub);background:var(--pub-bg)}
+.flair{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.fl-warn{background:var(--warn-bg);color:var(--warn)} .fl-ex{background:var(--ex-bg);color:var(--ex)} .fl-pub{background:var(--pub-bg);color:var(--pub)} .fl-own{background:var(--own-bg);color:var(--own)}
+.vote{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;min-width:30px}
+.vote button{font-size:12px;line-height:1;width:26px;height:22px;border:0;border-radius:4px;background:none;color:var(--muted);cursor:pointer}
+.vote .up[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
+.vote .down[aria-pressed="true"]{color:var(--ex);background:var(--ex-bg)}
+.acts{display:flex;gap:16px}
+.kids{display:grid;gap:4px}
+.reply{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px 0 2px 12px;border-left:2px solid var(--line)}
+.reply:hover{border-left-color:var(--accent)}
+.rbody{display:grid;gap:6px;min-width:0}
+.rbody p{font-size:15px}
+@media (max-width:560px){.reply{padding-left:8px}.vote{min-width:24px}}
+body.lens-on .disc .panel-h{background:var(--warn-bg)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
 footer .wrap{padding-block:20px;display:grid;gap:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -221,6 +267,7 @@ const STAMPS = {
   pub:{label:"Public record", why:"Facts drawn from government records. Facts aren't copyrightable (Feist), and court opinions and filings made by officials in their official role aren't either (Georgia v. Public.Resource.Org)."},
   own:{label:"Original", why:"Written by this site. We own the copyright in our own selection, arrangement, and prose."},
   ai:{label:"AI summary · public sources", why:"Generated by an AI summarizer that only reads the complaint and docket. It never sees a commercial database's summaries, which is where ROSS lost."},
+  usr:{label:"User posts", why:"Written by visitors, who own the copyright in their own posts. Section 230 generally shields the site from defamation claims over what users write, but it does not cover intellectual property claims. A pasted copyrighted summary is handled through DMCA notice-and-takedown instead."},
   ex:{label:"Excluded", why:"Available elsewhere, but left out on purpose because copying it would risk copyright or trademark infringement."}
 };
 function stamp(k){return `<span class="stamp s-${k}" title="${STAMPS[k].why}" tabindex="0">${STAMPS[k].label}</span>`}
@@ -374,7 +421,7 @@ const LEDGER = [
  {src:"A commercial legal database's headnotes and case summaries", v:"exclude", why:"Editorial summaries are original expression. Copying them to train a competing research tool was held not to be fair use.", c:"Thomson Reuters v. ROSS"},
  {src:"A commercial patent analytics service's risk scores", v:"exclude", why:"Same reasoning as ROSS. Our tool would compete with theirs for the same users.", c:"Thomson Reuters v. ROSS"},
  {src:"Pirated copies of patent law treatises", v:"exclude", why:"The court that found training on purchased books to be fair use did not extend that to building a library from pirated copies.", c:"Bartz v. Anthropic"},
- {src:"Company logos and branding", v:"exclude", why:"Naming a company to identify it is generally allowed, but reproducing its logo can raise trademark issues. Text names only.", c:"Trademark (nominative use)"}
+ {src:"Company logos", v:"caution", why:"Shown small beside each name only to identify the company. Naming a company is generally allowed, but using its logo goes further than a name and carries more trademark risk. The logos are never used as AI training data.", c:"Trademark (nominative use)"}
 ];
 
 const CASES = [
@@ -395,6 +442,171 @@ const FOUNDATIONS = [
  ["Feist Publications v. Rural Telephone Service","499 U.S. 340 (1991)","Facts can't be copyrighted, but an original selection and arrangement of facts can be."],
  ["Georgia v. Public.Resource.Org","590 U.S. 255 (2020)","Officials who make law, including judges, can't hold copyright in works they create as part of that job."]
 ];
+
+
+/* ---------- Invented logo marks, generated from each company name ---------- */
+function logo(c,size){
+  let h=2166136261;for(const ch of c.name){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}
+  const n=k=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)%k};
+  const hue=n(360), style=n(4), shape=n(6), motif=n(10);
+  const words=c.name.replace(/ LLC$/,"").split(" ");
+  const dark=`hsl(${hue} 62% 34%)`, mid=`hsl(${hue} 68% 46%)`, tint=`hsl(${hue} 70% 90%)`, alt=`hsl(${(hue+40)%360} 80% 62%)`;
+  const bg=style===2?tint:style===3?"#1B1F27":style===1?dark:mid;
+  const fg=style===2?dark:style===3?alt:"#FFFFFF";
+  const shapes=[
+    `<rect x="2" y="2" width="36" height="36" rx="8" fill="${bg}"/>`,
+    `<circle cx="20" cy="20" r="18" fill="${bg}"/>`,
+    `<path d="M20 2 35.6 11v18L20 38 4.4 29V11Z" fill="${bg}"/>`,
+    `<path d="M4 4h32v18c0 9-7 13.500-16 16C11 35.500 4 31 4 22Z" fill="${bg}"/>`,
+    `<path d="M2 2h26l10 10v26H2Z" fill="${bg}"/>`,
+    `<rect x="2" y="2" width="36" height="36" rx="18" ry="12" fill="${bg}"/>`
+  ];
+  const L=(t,fs)=>`<text x="20" y="${20+fs*0.35}" text-anchor="middle" font-family="'Bricolage Grotesque',Arial,sans-serif" font-weight="700" font-size="${fs}" fill="${fg}">${t}</text>`;
+  const st=`fill="none" stroke="${fg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+  const motifs=[
+    L(words[0][0],22),
+    L(words[0][0]+(words[1]?words[1][0]:""),15),
+    `<rect x="11" y="21" width="4.500" height="8" rx="1" fill="${fg}"/><rect x="17.750" y="16" width="4.500" height="13" rx="1" fill="${fg}"/><rect x="24.500" y="11" width="4.500" height="18" rx="1" fill="${fg}"/>`,
+    `<circle cx="13" cy="27" r="2.500" fill="${fg}"/><path d="M13 19a8 8 0 0 1 8 8M13 12a15 15 0 0 1 15 15" ${st}/>`,
+    `<path d="M11 20l9-8 9 8M11 28l9-8 9 8" ${st}/>`,
+    `<circle cx="20" cy="20" r="8.500" ${st}/><circle cx="20" cy="20" r="2.800" fill="${fg}"/>`,
+    `<path d="M11 25 21 11M16 29 26 15M21 30l8-11" ${st}/>`,
+    `<path d="M9 28l8-13 5 7 3-4 6 10Z" fill="${fg}"/>`,
+    `<circle cx="14.500" cy="14.500" r="3.500" fill="${fg}"/><circle cx="25.500" cy="14.500" r="3.500" fill="${fg}"/><circle cx="14.500" cy="25.500" r="3.500" fill="${fg}"/><circle cx="25.500" cy="25.500" r="2.200" ${st} stroke-width="2.500"/>`,
+    `<path d="M10 16q5-5 10 0t10 0M10 24q5-5 10 0t10 0" ${st}/>`
+  ];
+  return `<svg class="logo" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="${c.name} logo (invented)">${shapes[shape]}${motifs[motif]}</svg>`;
+}
+
+
+/* ---------- Community discussion (all posts invented) ---------- */
+const PERSONAS=[["linden_bakehouse","Small business owner"],["quietbuild_dev","Startup founder"],["maplest_ops","Operations manager"],["ip_counsel_nyc","In-house counsel"],["harborfinch","Retail owner"],["k_vasquez","Patent attorney"],["oldgaragebuilds","Inventor"],["two_person_saas","Founder"],["tilly_corner","Shop owner"],["devon_r","Developer"],["northfold_legal","In-house counsel"],["pemberly_pets","Small business owner"],["skeptic_in_tx","Former defendant"],["ledger_reader","Researcher"],["cobalt_coffee","Cafe owner"],["fieldstone_cfo","CFO"],["rowan_ships","Logistics lead"],["sam_inventor","Inventor"],["jt_procurement","Procurement lead"],["oakleaf_studio","Studio owner"]];
+const AMTS=["$8,500","$12,000","$18,000","$25,000","$40,000","$60,000"];
+const FLAIRS={"Demand letter":"warn","Lawsuit":"ex","Advice":"pub","Win":"pub","Discussion":"own","Question":"own","Grievance":"ex","Settled":"warn"};
+const TPL=[
+ {t:"Got a demand letter from {s}. Is this real?",f:"Demand letter",b:"Letter arrived last week saying our {topic} feature infringes {pno}. They want {amt} for a license and gave us 30 days to respond. We're a six-person team. Has anyone dealt with them?",
+  r:[["A","Same letter, almost word for word, last spring. Don't ignore it, but don't pay right away either. Look up the patent's expiration date and whether it's been challenged. We found earlier cases where courts threw out similar claims.",[["OP","That's helpful. Did you end up paying?",[["A","Our lawyer sent one response asking them to identify the exact claims and product. They went quiet. Results vary.",[]]]]]],
+     ["B","Honestly, {amt} is less than a lawyer will cost you to fight this. Paying isn't crazy if it buys peace.",[["C","Paying is how they fund the next fifty letters. Check whether anyone in your industry has a joint defense group first.",[["B","Easy to say when it's not your payroll on the line.",[]]]]]]]},
+ {t:"We were sued in {court}. Here's how it went.",f:"Lawsuit",b:"Sued over {pat}. Timeline: complaint, then a settlement offer before we'd even filed an answer. We settled in about four months. Total cost with our lawyer ended up higher than their original ask. Happy to answer questions.",
+  r:[["A","Would you settle again knowing what you know now?",[["OP","Probably, sadly. Fighting all the way to a ruling would have cost far more, even though we thought we'd win.",[]]]],
+     ["B","Not legal advice, but courts can award attorney's fees in exceptional patent cases now. Just raising that possibility changes how some of these companies negotiate.",[["C","In theory. You still have to pay your lawyer up front and win first.",[["B","True. It's leverage, not a guarantee.",[]]]]]]]},
+ {t:"How to handle {s}: what worked for us",f:"Advice",b:"1) Don't respond emotionally or admit anything. 2) Ask them to name the exact claims and the exact product. 3) Check the patent's status and expiration date on the USPTO site. 4) Find the other defendants. We found three companies sued over the same patent and split the cost of one expert.",
+  r:[["A","Step 4 is underrated. These suits work because every defendant thinks they're alone.",[]],
+     ["B","Adding one: check your vendor contracts for an indemnity clause. Our payment processor ended up covering part of our costs.",[["C","Good luck getting a big vendor to honor that. Ours pointed to the fine print.",[["B","Fair. Worth asking anyway. It cost us one email.",[]]]]]]]},
+ {t:"{s} dropped their case against us",f:"Win",b:"Our attorney filed a motion arguing the claims cover an abstract idea. Before the judge ruled, {s} dismissed the case. Posting so others know it's possible.",
+  r:[["A","Congrats. How much did the motion cost?",[["OP","A bit more than they asked to settle for. We paid more to win than we would have paid to lose. That tells you everything.",[]]]],
+     ["B","Great outcome, but notice they dropped it before a ruling. That way the patent survives for the next target.",[["OP","Didn't think about that. That's frustrating.",[]]]]]},
+ {t:"Unpopular opinion: not every company on this list is a villain",f:"Discussion",b:"My dad's patent was sold to a licensing company after his startup folded. That sale was the only money he ever got for an invention bigger companies used for free. {s} may be aggressive, but buying and enforcing patents is legal.",
+  r:[["A","Fair point for inventors. But {s} sends near-identical letters to small shops over basic {topic} features. That isn't protecting an invention.",[["OP","Agreed, the shotgun approach is the problem. My point is the business model isn't automatically wrong.",[["B","The shotgun approach is the business model. That's where the margin is.",[]]]]]],
+     ["C","Glad your dad got paid. Did he get any share of what they collect now?",[["OP","No. One-time sale price.",[]]]]]},
+ {t:"Can they still sue on {pno} if it's expired?",f:"Question",b:"Their letter cites {pno}. The filing date looks very old. Can they actually sue over an expired patent?",
+  r:[["A","Generally yes, but only for damages from the years the patent was active, and the law limits back damages to six years before the suit. If you started using the feature after it expired, ask them to explain their theory.",[["B","Six years of back damages is still a lot.",[]]]],
+     ["C","Also check whether they ever marked a product with the patent number. Missing marking can limit damages. Ask a lawyer about this one.",[]]]},
+ {t:"They sued my customer instead of me",f:"Grievance",b:"{s} went after {def}, who uses our product, instead of us. Now our customer wants us to cover their costs. We make the product, so why go after the shop?",
+  r:[["A","Because the shop is more likely to settle fast. Small end users can't afford a long fight, but the vendor can.",[]],
+     ["B","Some vendors step in and defend their customers. It builds a lot of loyalty.",[["OP","We're considering it. It's scary for a company our size.",[["B","Talk to the other vendors they've targeted. Splitting the defense makes it realistic.",[]]]]]]]},
+ {t:"Settled with {s}. Can't say much.",f:"Settled",b:"Just that it's done and I'm not happy about it. If you're reading this because you got a letter: talk to other targets before you sign anything. I wish I had found this page first.",
+  r:[["A","Same here. Confidential settlements are part of why nobody knows how many companies pay.",[]],
+     ["B","Did they make you agree not to challenge the patent later?",[["OP","Can't say. Which is probably an answer.",[]]]]]},
+ {t:"Their licensing team was actually reasonable",f:"Discussion",b:"Not every experience is a horror story. {s} contacted us, we asked for claim charts, they sent them within a week, and we negotiated a license for a fraction of the first number. Took two calls.",
+  r:[["A","Good to hear, but a fraction of an inflated number can still be an inflated number.",[["OP","Sure. For us the certainty was worth it.",[]]]],
+     ["B","This is useful. Asking for claim charts seems to separate serious claims from form letters.",[]]]}
+];
+function rngOf(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function buildThreads(c){
+  const r=rngOf(c.slug+"talk"), pick=a=>a[Math.floor(r()*a.length)];
+  const fill=t=>t.replace(/\{s\}/g,c.name.replace(/ LLC$/,"")).replace(/\{topic\}/g,(IND[c.tags[0]]||{topic:c.tags[0].toLowerCase()}).topic).replace(/\{pat\}/g,c.patents[0][1].toLowerCase()).replace(/\{pno\}/g,c.patents[0][0]).replace(/\{court\}/g,c.cases[0][1]).replace(/\{def\}/g,c.cases[0][0]).replace(/\{amt\}/g,pick(AMTS));
+  const order=TPL.map((x,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3+Math.floor(r()*2));
+  let n=0;
+  return order.map((ti,k)=>{
+    const tp=TPL[ti], cast={}, used=new Set();
+    const person=key=>{if(!cast[key]){let p;do{p=pick(PERSONAS)}while(used.has(p[0]));used.add(p[0]);cast[key]={au:p[0],role:p[1],anon:r()<.3}}return cast[key]};
+    const op=person("OP"), age=1+Math.floor(r()*120);
+    const kids=(list,base)=>list.map(([who,txt,sub])=>{const p=person(who),a=Math.max(0,base-1-Math.floor(r()*Math.max(1,base)));return{id:c.slug+"-"+(n++),...p,v:Math.floor(r()*60)-6,age:a,body:fill(txt),kids:kids(sub,a)}});
+    return{id:c.slug+"-t"+k,t:fill(tp.t),f:tp.f,...op,v:5+Math.floor(r()*240),age,body:fill(tp.b),kids:kids(tp.r,age)};
+  });
+}
+function ago(d){return d<1?"today":d<30?d+(d===1?" day ago":" days ago"):Math.round(d/30)+" mo ago"}
+function lsGet(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const MEM={};
+function store(slug){if(!MEM[slug])MEM[slug]=lsGet("tl-talk-"+slug,{threads:[],replies:{}});return MEM[slug]}
+let VOTES=lsGet("tl-votes",{});
+let discSort="top";
+
+function renderDiscussion(c){
+  const box=document.getElementById("disc"); if(!box)return;
+  const mine=store(c.slug);
+  const threads=[...mine.threads.map(t=>({...t,kids:[]})),...buildThreads(c)];
+  const attach=list=>list.forEach(x=>{const add=(mine.replies[x.id]||[]).map(y=>({...y,kids:[]}));x.kids=[...x.kids,...add];attach(x.kids)});
+  attach(threads);
+  const score=x=>x.v+(VOTES[x.id]||0);
+  const sorted=[...threads].sort(discSort==="new"?(a,b)=>a.age-b.age:(a,b)=>score(b)-score(a));
+  const count=t=>t.kids.reduce((n,k)=>n+1+count(k),0);
+  const voter=x=>`<div class="vote" data-id="${x.id}"><button class="up" aria-label="Upvote" aria-pressed="${VOTES[x.id]===1}">▲</button><span class="mono">${score(x)}</span><button class="down" aria-label="Downvote" aria-pressed="${VOTES[x.id]===-1}">▼</button></div>`;
+  const who=(x,opName)=>`<span class="who">${x.anon?'<span class="anon-dot" aria-hidden="true"></span>Anonymous':`u/${esc(x.au)}`}</span>${x.anon?"":`<span class="role">${esc(x.role)}</span>`}${opName&&x.au===opName?'<span class="op">OP</span>':""}${x.mine?'<span class="op mine">You</span>':""}<span class="when">· ${ago(x.age)}</span>`;
+  const reply=(x,opName,depth)=>`<div class="reply" style="--d:${Math.min(depth,4)}">
+      ${voter(x)}<div class="rbody"><div class="meta">${who(x,opName)}</div><p>${esc(x.body)}</p>
+      <div class="acts"><button class="link" data-reply="${x.id}">Reply</button>${x.kids.length?`<button class="link" data-collapse>Hide ${count(x)} ${count(x)===1?"reply":"replies"}</button>`:""}</div>
+      <div class="rform-slot" data-for="${x.id}"></div>
+      <div class="kids">${x.kids.map(k=>reply(k,opName,depth+1)).join("")}</div></div></div>`;
+  box.innerHTML=`<section class="panel disc" aria-labelledby="disc-h">
+    <div class="panel-h"><h2 id="disc-h">Community discussion</h2>${stamp("usr")}</div>
+    <div class="disc-note">Every post shown here is invented for this prototype. Posts you add stay in your browser only.</div>
+    <div class="disc-bar">
+      <div class="seg" role="group" aria-label="Sort threads"><button class="chip" data-dsort="top" aria-pressed="${discSort==="top"}">Top</button><button class="chip" data-dsort="new" aria-pressed="${discSort==="new"}">New</button></div>
+      <button class="btn" id="new-thread-btn">Start a thread</button>
+    </div>
+    <form class="tform" id="tform" hidden>
+      <label class="fl"><span class="label">Title</span><input id="t-title" required maxlength="140" placeholder="Got a letter from ${esc(c.name.replace(/ LLC$/,""))}…"></label>
+      <label class="fl"><span class="label">Flair</span><select id="t-flair">${Object.keys(FLAIRS).map(f=>`<option>${f}</option>`).join("")}</select></label>
+      <label class="fl"><span class="label">Post</span><textarea id="t-body" required rows="4" placeholder="What happened, what you tried, what you'd tell others."></textarea></label>
+      ${idFields("t")}
+      <p class="rules">Share your own experience. Don't paste summaries from paid legal databases, and state facts you can back up.</p>
+      <div class="frow"><button class="btn" type="submit">Post thread</button><button class="link" type="button" id="t-cancel">Cancel</button></div>
+    </form>
+    <div class="threads">${sorted.map(t=>`<article class="thread" id="th-${t.id}">
+      ${voter(t)}
+      <div class="tmain">
+        <div class="meta"><span class="flair fl-${FLAIRS[t.f]}">${esc(t.f)}</span>${who(t,"")}</div>
+        <h3>${esc(t.t)}</h3><p>${esc(t.body)}</p>
+        <div class="acts"><button class="link" data-reply="${t.id}">Reply</button><button class="link" data-collapse>${count(t)} ${count(t)===1?"comment":"comments"}</button></div>
+        <div class="rform-slot" data-for="${t.id}"></div>
+        <div class="kids">${t.kids.map(k=>reply(k,t.au,1)).join("")}</div>
+      </div></article>`).join("")}</div>
+  </section>`;
+
+  box.querySelectorAll("[data-dsort]").forEach(b=>b.onclick=()=>{discSort=b.dataset.dsort;renderDiscussion(c)});
+  const tf=box.querySelector("#tform");
+  box.querySelector("#new-thread-btn").onclick=()=>{tf.hidden=!tf.hidden;if(!tf.hidden)box.querySelector("#t-title").focus()};
+  box.querySelector("#t-cancel").onclick=()=>{tf.hidden=true};
+  wireAnon(tf,"t");
+  tf.onsubmit=e=>{e.preventDefault();
+    const p=readId("t");
+    mine.threads.unshift({id:c.slug+"-u"+Date.now(),t:box.querySelector("#t-title").value.trim(),f:box.querySelector("#t-flair").value,body:box.querySelector("#t-body").value.trim(),v:1,age:0,mine:true,...p});
+    lsSet("tl-talk-"+c.slug,mine);discSort="new";renderDiscussion(c);};
+  box.querySelectorAll(".vote").forEach(v=>{const id=v.dataset.id;
+    v.querySelector(".up").onclick=()=>{VOTES[id]=VOTES[id]===1?0:1;lsSet("tl-votes",VOTES);renderDiscussion(c)};
+    v.querySelector(".down").onclick=()=>{VOTES[id]=VOTES[id]===-1?0:-1;lsSet("tl-votes",VOTES);renderDiscussion(c)};});
+  box.querySelectorAll("[data-collapse]").forEach(b=>{const kids=b.closest(".rbody,.tmain").querySelector(":scope > .kids");const label=b.textContent;
+    b.onclick=()=>{kids.hidden=!kids.hidden;b.textContent=kids.hidden?label.replace(/^Hide /,"Show "):label.replace(/^Show /,"Hide ")}});
+  box.querySelectorAll("[data-reply]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.reply, slot=box.querySelector(`.rform-slot[data-for="${id}"]`);
+    if(slot.innerHTML){slot.innerHTML="";return}
+    const key="r"+id.replace(/[^a-z0-9]/gi,"");
+    slot.innerHTML=`<form class="rform"><label class="fl"><span class="label">Your reply</span><textarea id="${key}-body" rows="3" required placeholder="Add your experience or advice."></textarea></label>${idFields(key)}<div class="frow"><button class="btn" type="submit">Reply</button><button class="link" type="button" data-x>Cancel</button></div></form>`;
+    const f=slot.querySelector("form"); wireAnon(f,key); f.querySelector("textarea").focus();
+    f.querySelector("[data-x]").onclick=()=>{slot.innerHTML=""};
+    f.onsubmit=e=>{e.preventDefault();(mine.replies[id]=mine.replies[id]||[]).push({id:id+"-u"+Date.now(),body:f.querySelector("textarea").value.trim(),v:1,age:0,mine:true,...readId(key)});lsSet("tl-talk-"+c.slug,mine);renderDiscussion(c)};
+  });
+}
+function idFields(k){return `<div class="idrow">
+  <label class="check"><input type="checkbox" id="${k}-anon" checked> Post anonymously</label>
+  <label class="fl" id="${k}-namewrap" hidden><span class="label">Display name</span><input id="${k}-name" maxlength="30" placeholder="e.g. corner_bakery_owner"></label>
+  <label class="fl" id="${k}-rolewrap" hidden><span class="label">Role (optional)</span><input id="${k}-role" maxlength="40" placeholder="e.g. Small business owner"></label>
+  <p class="why" id="${k}-anonnote">Other readers won't see who you are. In some defamation cases, a court can order a site to reveal a poster's identity.</p></div>`}
+function wireAnon(form,k){const cb=form.querySelector("#"+CSS.escape(k)+"-anon"),sync=()=>{["namewrap","rolewrap"].forEach(w=>form.querySelector("#"+CSS.escape(k)+"-"+w).hidden=cb.checked)};cb.onchange=sync;sync()}
+function readId(k){const anon=document.getElementById(k+"-anon").checked;const name=(document.getElementById(k+"-name").value||"").trim().replace(/\s+/g,"_");return{anon:anon||!name,au:name||"you",role:(document.getElementById(k+"-role").value||"").trim()||"Member"}}
 
 const app = document.getElementById("app");
 let query = "", ledgerFilter = "all";
@@ -480,7 +692,7 @@ function renderResults(){
   document.getElementById("az").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(L=>`<button data-l="${L}" ${alpha&&letters.has(L)?"":"disabled"} aria-label="Jump to ${L}">${L}</button>`).join("");
   document.querySelectorAll("#az button:not([disabled])").forEach(b=>b.addEventListener("click",()=>{const g=document.getElementById("L-"+b.dataset.l);if(g)g.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}));
   const row = c=>`<a class="row" href="#c-${c.slug}">
-      <span class="r-name">${esc(c.name)}${c.active?'<span class="live" title="Has open cases">Open cases</span>':""}</span>
+      <span class="r-name">${logo(c,34)}<span class="r-nt">${esc(c.name)}${c.active?'<span class="live" title="Has open cases">Open cases</span>':""}</span></span>
       <span class="tags r-tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</span>
       <span class="r-meta mono"><span><b>${c.suits}</b> suits</span><span>${c.state}</span><span>est. ${c.formed}</span></span>
     </a>`;
@@ -503,7 +715,7 @@ function viewCompany(slug){
   app.innerHTML = `<section class="view">
     <a class="crumb" href="#home">← All companies</a>
     <div class="profile-head">
-      <h1>${esc(c.name)}</h1>
+      <div class="ph-row">${logo(c,64)}<h1>${esc(c.name)}</h1></div>
       <div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
     </div>
     <div class="profile-grid">
@@ -530,7 +742,6 @@ function viewCompany(slug){
         <div class="panel">
           <div class="panel-h"><h2>Left out on purpose</h2>${stamp("ex")}</div>
           <div class="field f-ex" style="display:grid;gap:10px">
-            <div class="excluded"><strong>Company logo</strong><span class="redact" aria-hidden="true"></span><span>Shown as text only. Reproducing a logo can raise trademark issues even when naming the company is fine.</span></div>
             <div class="excluded"><strong>Case summaries from a commercial legal database</strong><span class="redact" aria-hidden="true"></span><span>Their headnotes are protected expression. <a href="#law">See Thomson Reuters v. ROSS.</a></span></div>
             <div class="excluded"><strong>Risk score from a paid patent analytics service</strong><span class="redact" aria-hidden="true"></span><span>A competing product's original analysis. Copying it would serve the same purpose as the original.</span></div>
           </div>
@@ -552,7 +763,9 @@ function viewCompany(slug){
         </div>
       </div>
     </div>
+    <div id="disc"></div>
   </section>`;
+  renderDiscussion(c);
 }
 
 function viewTraining(){
