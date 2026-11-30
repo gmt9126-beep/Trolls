@@ -368,7 +368,6 @@ td.mono{font-family:var(--mono);font-size:14px;letter-spacing:0}
     <a href="#law" data-nav="law">The law</a>
     <a href="#about" data-nav="about">About</a>
   </nav>
-  <label class="lens"><input type="checkbox" id="lens-toggle" checked> Show red flags</label>
 </div></header>
 
 <main class="wrap" id="app"></main>
@@ -1047,7 +1046,7 @@ function viewAbout(){
     <h1>A database built wrong on purpose.</h1>
     <p>Patent assertion entities often file through shell companies, which makes it hard for a small business to know who it's facing. A public database could help. Troll Stopper is that database, built the way a well-meaning but careless developer might build it.</p>
     <p>Almost everything on the site is public information: court records, patent filings, business registrations, forum posts. But much of it was collected unlawfully, or used in ways that cross legal lines. The project's argument is that information being public doesn't make it free to take.</p>
-    <p>Turn on <strong>Show red flags</strong> in the header to see each problem where it appears. The <a href="#flags">Red flags</a> page lists all of them with the case that applies and the lawful alternative.</p>
+    <p>Red flag boxes appear on each profile next to the problem they describe. The <a href="#flags">Red flags</a> page lists all of them with the case that applies and the lawful alternative.</p>
     <p class="why">Everything here is invented for a Media Law class at NYU Tandon. No real companies, patents, lawsuits, or forums are described.</p>
   </div></section>`;
 }
@@ -1065,10 +1064,7 @@ function route(){
   document.querySelectorAll("[data-nav]").forEach(a=>{if(a.dataset.nav===nav)a.setAttribute("aria-current","page")});
   window.scrollTo(0,0);
 }
-const lens = document.getElementById("lens-toggle");
-try{const s=localStorage.getItem("tl-lens");if(s!==null)lens.checked=s==="1"}catch(e){}
-document.body.classList.toggle("lens-on",lens.checked);
-lens.addEventListener("change",()=>{document.body.classList.toggle("lens-on",lens.checked);try{localStorage.setItem("tl-lens",lens.checked?"1":"0")}catch(e){}});
+document.body.classList.add("lens-on");
 window.addEventListener("hashchange",route);
 route();
 </script>
