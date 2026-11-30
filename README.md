@@ -1,10 +1,10 @@
-# Troll Ledger
+# Troll Stopper
 
 A prototype website for an NYU Tandon Media Law (DM-GY 7033) final project, Fall 2026, by Gabriella Testani.
 
-Troll Ledger is a fictional database of patent assertion entities ("patent trolls"). It's a commentary on the copyright questions raised by building a database like this, especially when AI is used to collect and summarize the data. Every field is labeled by its source and legal status, and a training data ledger explains what an AI summarizer may and may not learn from, with the court decisions behind each choice.
+Troll Stopper is a fictional database of patent assertion entities ("patent trolls"). It explores a legal question: what are the limits on collecting and republishing information that is already public? Every source the site uses is tested against three areas of law (copyright, contract, and computer access law), based on *Feist v. Rural Telephone*, *hiQ v. LinkedIn*, *Meta v. Bright Data*, and *X Corp. v. Bright Data*.
 
-**Every company, person, patent, and lawsuit on the site is invented.**
+**Every company, person, patent, lawsuit, and comment on the site is invented. DocketVault is a fictional data vendor.**
 
 Open `index.html` in a browser, or enable GitHub Pages for this repo to host it.
 
