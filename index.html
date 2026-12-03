@@ -712,6 +712,7 @@ let discSort="top";
 
 function renderDiscussion(c){
   const box=document.getElementById("disc"); if(!box)return;
+  const flagWasOpen=!!box.querySelector('details[data-flag="discussion"]')?.open;
   const mine=store(c.slug);
   const threads=[...mine.threads.map(t=>({...t,kids:[]})),...buildThreads(c)];
   const attach=list=>list.forEach(x=>{const add=(mine.replies[x.id]||[]).map(y=>({...y,kids:[]}));x.kids=[...x.kids,...add];attach(x.kids)});
@@ -752,6 +753,7 @@ function renderDiscussion(c){
       </div></article>`).join("")}</div>
   </section>`;
 
+  if(flagWasOpen){const fb=box.querySelector('details[data-flag="discussion"]');if(fb)fb.open=true}
   box.querySelectorAll("[data-dsort]").forEach(b=>b.onclick=()=>{discSort=b.dataset.dsort;renderDiscussion(c)});
   const tf=box.querySelector("#tform");
   box.querySelector("#new-thread-btn").onclick=()=>{tf.hidden=!tf.hidden;if(!tf.hidden)box.querySelector("#t-title").focus()};
