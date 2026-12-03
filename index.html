@@ -355,6 +355,38 @@ td.mono{font-family:var(--mono);font-size:14px;letter-spacing:0}
 @media (max-width:760px){.fc-grid{grid-template-columns:minmax(0,1fr)}.fc-where{margin-left:0;width:100%}}
 @media (max-width:640px){header.top .wrap{gap:6px 16px;padding-block:10px}header.top nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-4px;scrollbar-width:none}header.top nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;padding:6px 9px}}
 @media (min-width:1600px){.dir-layout{grid-template-columns:300px minmax(0,1fr)}.intro,.hero{max-width:900px}}
+
+/* simplified finder */
+.finder{display:grid;gap:12px}
+.finder input{font:inherit;font-size:17px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);width:100%;max-width:640px}
+.finder input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 4px var(--accent-soft)}
+.ind-row .chip{font-size:14px;padding:5px 12px}
+/* profile flag strip */
+.flag-strip{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.fs-label{font-size:15px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:30px;height:30px;border-radius:50%;border:0;font:inherit;font-size:13px;font-weight:700;color:var(--surface);background:var(--ex);cursor:pointer;transition:transform .15s}
+.dot.rf-amber{background:var(--warn)}
+.dot:hover{transform:scale(1.12)}
+.fs-all{margin-left:auto;font-size:14px;font-weight:600}
+.rf-box{scroll-margin:120px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 10px transparent}}
+.pulse{animation:pulse .9s ease-out 1}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.field>.label{display:block}
+/* cases */
+.flag-card,.case{scroll-margin-top:90px}
+.explains{display:grid;gap:8px}
+.ex-row{display:flex;gap:8px;flex-wrap:wrap}
+.ex-link{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;background:var(--surface)}
+.ex-link:hover{border-color:var(--accent)}
+.ex-link.rf-amber .rf-n{background:var(--warn)}
+.ex-link .rf-chip{font-size:11px}
+.rf-chip.rf-gray{background:var(--warn-bg);color:var(--warn)}
+/* about */
+.ai-note{display:grid;gap:10px;max-width:760px;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.ai-note h2{font-size:22px}
+.ai-note p{margin:0;font-size:16px}
 </style>
 
 </head>
@@ -366,8 +398,7 @@ td.mono{font-family:var(--mono);font-size:14px;letter-spacing:0}
   <nav aria-label="Main">
     <a href="#home" data-nav="home">Database</a>
     <a href="#flags" data-nav="flags">Red flags</a>
-    <a href="#scrape" data-nav="scrape">Scrape check</a>
-    <a href="#law" data-nav="law">The law</a>
+    <a href="#law" data-nav="law">Cases</a>
     <a href="#about" data-nav="about">About</a>
   </nav>
 </div></header>
@@ -377,7 +408,7 @@ td.mono{font-family:var(--mono);font-size:14px;letter-spacing:0}
 <footer><div class="wrap">
   <span>Troll Stopper · Media Law (DM-GY 7033) final project prototype · Gabriella Testani · Fall 2026</span>
   <span>Not legal advice. Case descriptions are summaries written for a class project.</span>
-  <span class="foot-links"><a href="#about">About</a><a href="#flags">Red flags</a><a href="#law">The law</a></span>
+  <span class="foot-links"><a href="#about">About</a><a href="#flags">Red flags</a><a href="#law">Cases</a></span>
 </div></footer>
 
 <script>
@@ -528,90 +559,65 @@ Zephyrline IoT LLC|IoT,Smart home|Delaware|2019|39`;
   COMPANIES.forEach(c=>c.active=c.cases.some(k=>k[3]==="open"));
 })();
 
-const SEV={red:"Likely unlawful",amber:"Legal risk",ok:"Not a red flag"};
+const SEV={red:"Likely unlawful",amber:"Legal risk",ok:"Not a red flag",gray:"Gray area"};
+const CASE_SHORT={feist:"Feist v. Rural Telephone",hiq:"hiQ v. LinkedIn",meltwater:"AP v. Meltwater",google:"Authors Guild v. Google"};
 const FLAGS={
- summary:{n:1,sev:"red",group:"Copyright",where:"Every profile · Summary",title:"Summaries rewritten from a paid database's analysis",
-  what:"The AI summaries say they read only complaints and docket entries. In fact, the summarizer was fed a paid litigation database's own case summaries and paraphrased them.",
-  why:"The lawsuits are public, but someone else's written summary of them is original expression (Feist). Copying a legal database's summaries is what the Third Circuit held infringing in ROSS.",
-  right:"Summarize from the court records themselves.",cases:"Feist; see also Thomson Reuters v. ROSS"},
- patents:{n:2,sev:"red",group:"Contract",where:"Every profile · Patents asserted",title:"Patent data pulled through fake accounts",
-  what:"The patent and ownership details came from a patent-search site that limits free searches. The site created dozens of fake accounts to get around the limit.",
+ summary:{n:1,sev:"red",where:"Every profile · About",title:"Summaries rewritten from a paid database's analysis",
+  what:"Each profile's About summary says it was written from complaints and docket entries only. In fact, the AI fed a paid litigation database's own case summaries into its summarizer and paraphrased them.",
+  why:"The lawsuits are public, but someone else's written summary of them is original expression (Feist). Meltwater lost for repackaging news articles to inform its customers, and close paraphrasing can still copy protected expression.",
+  right:"Summarize from the court records themselves.",cases:["feist","meltwater"]},
+ patents:{n:2,sev:"red",where:"Every profile · Patents asserted",title:"Patent data pulled through fake accounts",
+  what:"The patent and ownership details came from a patent-search site that limits free searches. The AI created dozens of fake accounts to get around the limit.",
   why:"The patent records are public, but terms banning fake profiles were enforceable against hiQ. Fake accounts also get past a login, which is where hacking-law questions begin.",
-  right:"Download the same records free from the USPTO. Government records carry no copyright and no login.",cases:"hiQ (on remand)"},
- lawsuits:{n:3,sev:"red",group:"Contract",where:"Every profile · Recent lawsuits",title:"Lawsuits scraped with a subscriber account",
-  what:"These lawsuit records are public court filings. Instead of collecting them from the courts, the site logged in to a paid litigation database with a subscriber account and scraped it, breaking terms the account had agreed to.",
+  right:"Download the same records free from the USPTO. Government records carry no copyright and no login.",cases:["hiq"]},
+ lawsuits:{n:3,sev:"red",where:"Every profile · Recent lawsuits",title:"Lawsuits scraped with a subscriber account",
+  what:"These lawsuit records are public court filings. Instead of collecting them from the courts, the AI logged in to a paid litigation database with a subscriber account and scraped it, breaking terms the account had agreed to.",
   why:"Public facts can still be taken unlawfully. LinkedIn's terms against scraping were enforced as a contract against hiQ, even though the profiles were public.",
-  right:"Pull the same records from public court dockets, or collect public pages while logged out. In Meta v. Bright Data, terms didn't bind logged-out scraping.",cases:"hiQ (on remand); Meta v. Bright Data"},
- glance:{n:4,sev:"amber",group:"Computer access",where:"Every profile · At a glance",title:"Kept scraping after a cease-and-desist",
-  what:"A business-records aggregator sent a cease-and-desist and blocked the site's IP address. The site switched IP addresses and kept collecting company filings.",
+  right:"Pull the same records from public court dockets, which don't require agreeing to a database's terms.",cases:["hiq"]},
+ glance:{n:4,sev:"amber",where:"Every profile · At a glance",title:"Kept scraping after a cease-and-desist",
+  what:"A business-records aggregator sent a cease-and-desist and blocked the AI's IP address. The AI switched IP addresses and kept collecting company filings.",
   why:"The Ninth Circuit held the federal hacking law likely doesn't reach public pages, even after a cease-and-desist. But hiQ still ended in a $500,000 settlement judgment on state-law claims such as trespass.",
-  right:"Stop, and get the same filings from each state's public business registry.",cases:"hiQ"},
- entities:{n:5,sev:"amber",group:"Copyright",where:"Every profile · Linked entities",title:"Company groupings copied from a research dataset",
-  what:"Each company name is a public fact, but the way these shell companies are grouped into families was copied from a research firm's curated dataset.",
+  right:"Stop, and get the same filings from each state's public business registry.",cases:["hiq"]},
+ entities:{n:5,sev:"amber",where:"Every profile · Linked entities",title:"Company groupings copied from a research dataset",
+  what:"Each company name is a public fact, but the AI copied the way these shell companies are grouped into families from a research firm's curated dataset.",
   why:"Feist protects an original selection or arrangement of facts, even when every fact is free. Copying the grouping copies the creative part.",
-  right:"Trace the connections ourselves from the public filings.",cases:"Feist"},
- discussion:{n:6,sev:"amber",group:"Copyright",where:"Every profile · Community discussion",title:"Threads copied from a public forum",
-  what:"Many threads were scraped from a public forum and reposted here in full.",
-  why:"The forum's terms couldn't stop collection of public data (X Corp. v. Bright Data). But each post is still its author's copyrighted writing, so reposting whole posts copies their expression.",
-  right:"Link to the original threads, or quote briefly with credit.",cases:"X Corp. v. Bright Data; Feist"},
- logo:{n:7,sev:"amber",group:"Other",where:"Every profile · Logo",title:"Company logos reproduced",
-  what:"Each company's logo appears beside its name.",
+  right:"Trace the connections from the public filings instead.",cases:["feist"]},
+ discussion:{n:6,sev:"amber",where:"Every profile · Community discussion",title:"Threads copied from a public forum",
+  what:"The AI scraped many threads from a public forum and reposted them here in full.",
+  why:"Each post is its author's copyrighted writing. Meltwater lost for repackaging whole passages of articles, while Google won in Authors Guild because it showed only short snippets that couldn't replace the books. Reposting entire threads falls on Meltwater's side of that line.",
+  right:"Link to the original threads, or show a short excerpt with credit.",cases:["meltwater","google"]},
+ logo:{n:7,sev:"amber",where:"Every profile · Logo",title:"Company logos reproduced",
+  what:"The AI reproduced each company's logo beside its name.",
   why:"Naming a company to identify it is generally allowed. Reproducing its logo goes further and carries trademark risk.",
-  right:"Use the company's name in plain text.",cases:"Trademark law"},
- name:{n:8,sev:"amber",group:"Other",where:"Site-wide · Name and editor's notes",title:"Calling named companies \"trolls\"",
-  what:"The site's name and editor's notes describe real-seeming companies as trolls and comment on their motives.",
-  why:"Facts drawn from public records are defensible, and opinion is generally protected, but stating or implying false facts about a named company can be defamation. Section 230 protects the site from claims over users' posts, not over its own words.",
-  right:"Use neutral terms like \"patent assertion entity\" and stick to what the records show.",cases:"Defamation law; Section 230"}
+  right:"Use the company's name in plain text.",cases:[],extra:"Trademark law"},
+ name:{n:8,sev:"amber",where:"Site-wide · Name and editor's notes",title:"Calling named companies \"trolls\"",
+  what:"The site's name and the AI-written editor's notes describe real-seeming companies as trolls and comment on their motives.",
+  why:"Facts drawn from public records are defensible, and opinion is generally protected, but stating or implying false facts about a named company can be defamation. Section 230 protects a site from claims over users' posts, not over its own words.",
+  right:"Use neutral terms like \"patent assertion entity\" and stick to what the records show.",cases:[],extra:"Defamation law; Section 230"}
 };
+const FLAG_LIST=Object.entries(FLAGS).sort((a,b)=>a[1].n-b[1].n);
 const NOT_FLAGS=[
- ["The A–Z directory","Copied from the paid database's company index.","An alphabetical list isn't original enough to protect, so copying it is allowed (Feist). Compare red flag 5, where a curated grouping is protected."],
- ["Patent numbers, dates, and parties","The raw facts on every profile.","Facts can't be copyrighted (Feist). The problem in red flags 2 and 3 is how the site got them, not the facts themselves."]
+ {t:"ok",h:"The A–Z directory",p:"The AI copied the paid database's company index. An alphabetical list isn't original enough to protect, so copying it is allowed. Compare red flag 5, where a curated grouping is protected.",cases:["feist"]},
+ {t:"ok",h:"Patent numbers, dates, and parties",p:"These are the raw facts on every profile, and facts can't be copyrighted. The problem in red flags 2 and 3 is how the AI got them, not the facts themselves.",cases:["feist"]},
+ {t:"gray",h:"The site's overall purpose",p:"Gathering public information to help businesses identify patent trolls could be a transformative purpose, like Google's book search. But that only covers what the site adds, not the places where it hands users a substitute for someone else's work (red flags 1 and 6).",cases:["google"]}
 ];
-function flagBox(k){const f=FLAGS[k];return `<details class="rf-box rf-${f.sev} lens-only"><summary><span class="rf-n">${f.n}</span><span class="rf-sev">${SEV[f.sev]}</span><span class="rf-t">${esc(f.title)}</span></summary><div class="rf-body"><p><strong>How the site got it.</strong> ${esc(f.what)}</p><p><strong>Why public doesn't make it OK.</strong> ${esc(f.why)}</p><p><strong>The lawful way.</strong> ${esc(f.right)}</p><span class="src-cases">${esc(f.group)} · ${esc(f.cases)} · <a href="#flags">All red flags</a></span></div></details>`}
+function caseLinks(keys,extra){const l=keys.map(k=>`<a href="#case-${k}">${CASE_SHORT[k]}</a>`);if(extra)l.push(esc(extra));return l.join(" · ")}
+function flagBox(k){const f=FLAGS[k];return `<details class="rf-box rf-${f.sev}" data-flag="${k}"><summary><span class="rf-n">${f.n}</span><span class="rf-sev">${SEV[f.sev]}</span><span class="rf-t">${esc(f.title)}</span></summary><div class="rf-body"><p><strong>How the AI got it.</strong> ${esc(f.what)}</p><p><strong>Why public doesn't make it OK.</strong> ${esc(f.why)}</p><p><strong>The lawful way.</strong> ${esc(f.right)}</p><span class="src-cases">${caseLinks(f.cases,f.extra)} · <a href="#flag-${f.n}">All red flags</a></span></div></details>`}
 
 const CASES = [
- {name:"Feist Publications v. Rural Telephone Service", cite:"Feist Publications, Inc. v. Rural Telephone Service Co., 499 U.S. 340 (1991)", tags:["Copyright","Covered in class"],
+ {key:"feist",name:"Feist Publications v. Rural Telephone Service",cite:"Feist Publications, Inc. v. Rural Telephone Service Co., 499 U.S. 340 (1991)",tags:["Copyright","Covered in class"],
   what:"Rural Telephone published a white pages phone directory. Feist copied more than 1,300 of its listings for a competing directory. The Supreme Court held that facts can't be copyrighted, and that a compilation of facts is protected only for an original selection or arrangement. An alphabetical list of subscribers wasn't original enough, so Feist was free to copy the listings.",
-  applies:"Copying patent numbers, dates, and an alphabetical index is fine. Troll Stopper goes further: it paraphrases a paid database's written summaries (red flag 1) and copies a research firm's company groupings (red flag 5). Those are expression and original selection."},
- {name:"hiQ Labs v. LinkedIn", cite:"hiQ Labs, Inc. v. LinkedIn Corp., 31 F.4th 1180 (9th Cir. 2022)", tags:["Computer access","Contract"],
-  what:"hiQ scraped public LinkedIn profiles to sell workforce analytics. LinkedIn sent a cease-and-desist and tried to block it. The Ninth Circuit held that the federal hacking law's \"without authorization\" provision likely doesn't apply to public websites, and that breaking a public site's user agreement isn't hacking by itself. Back in the district court, LinkedIn's terms banning scraping and fake profiles were found enforceable as a contract. The case then settled with a $500,000 judgment against hiQ and an order barring it from scraping LinkedIn. That settlement isn't precedent, but it shows the risk.",
-  applies:"Troll Stopper scraped public court records through a subscriber account that agreed to terms banning scraping (red flag 3), made fake accounts to get around search limits (red flag 2), and kept scraping after a cease-and-desist (red flag 4). The information was public each time. The methods weren't."},
- {name:"Meta Platforms v. Bright Data", cite:"Meta Platforms, Inc. v. Bright Data Ltd., No. 23-cv-00077-EMC (N.D. Cal. Jan. 23, 2024)", tags:["Contract","District court"],
-  what:"Bright Data scraped public Facebook and Instagram data while logged out and sold it. Meta sued for breaching its terms. The court ruled for Bright Data on that claim: Meta's terms governed a user's \"use\" of its products, and scraping public data while logged out wasn't \"use.\"",
-  applies:"Had Troll Stopper collected the same public pages while logged out, the database's terms likely wouldn't have bound it. It logged in instead (red flag 3)."},
- {name:"X Corp. v. Bright Data", cite:"X Corp. v. Bright Data Ltd., 733 F. Supp. 3d 832 (N.D. Cal. 2024)", tags:["Contract","Copyright","District court"],
-  what:"X sued the same company for scraping public posts in violation of its terms of service. The court held that X's contract claims conflicted with the Copyright Act. X couldn't use its own terms to create private rights over public data that copyright law leaves free to copy.",
-  applies:"A forum's terms couldn't stop Troll Stopper from collecting public posts. Reposting them in full still copies each author's writing, which copyright protects (red flag 6)."}
+  applies:"Copying patent numbers, dates, and an alphabetical index is fine. The AI went further: it paraphrased a paid database's written summaries and copied a research firm's company groupings. Those are expression and original selection."},
+ {key:"hiq",name:"hiQ Labs v. LinkedIn",cite:"hiQ Labs, Inc. v. LinkedIn Corp., 31 F.4th 1180 (9th Cir. 2022)",tags:["Computer access","Contract"],
+  what:"hiQ scraped public LinkedIn profiles to sell workforce analytics, and LinkedIn tried to stop it with a cease-and-desist letter and technical blocks. The Ninth Circuit held that the federal anti-hacking law likely doesn't apply to scraping data from public websites. Back in the district court, LinkedIn's terms banning scraping and fake profiles were found enforceable as a contract, and the parties settled with a $500,000 judgment against hiQ.",
+  applies:"The AI pulled patent data through fake accounts, scraped lawsuit records through a subscriber login whose terms banned scraping, and kept collecting after a cease-and-desist. The information was public each time. The methods weren't."},
+ {key:"meltwater",name:"Associated Press v. Meltwater",cite:"Associated Press v. Meltwater U.S. Holdings, Inc., 931 F. Supp. 2d 537 (S.D.N.Y. 2013)",tags:["Copyright","Fair use"],
+  what:"Meltwater ran a subscription news monitoring service that used automated programs to scrape news articles from public websites and send customers excerpts, including each article's headline and opening sentences. The court held this wasn't fair use. The service wasn't transformative because it repackaged the articles to inform customers, and taking an article's opening lines took its most important part.",
+  applies:"Like Meltwater, the AI gathered freely available material to inform its users. Paraphrasing another database's summaries and reposting forum threads in full gives users the original work in a new wrapper."},
+ {key:"google",name:"Authors Guild v. Google",cite:"Authors Guild v. Google, Inc., 804 F.3d 202 (2d Cir. 2015), cert. denied (2016)",tags:["Copyright","Fair use"],
+  what:"Google scanned millions of library books without permission, made them searchable, and showed users short snippets of text. The Second Circuit held this was fair use: helping people find and learn about books was a transformative purpose, and the snippets couldn't replace the books themselves. The Supreme Court declined to hear the appeal.",
+  applies:"Exposing patent trolls with public information could be a transformative purpose like Google's. But Google showed snippets. Where the AI reposts whole threads or rewrites someone's summaries, it offers a substitute instead."}
 ];
-const FOUNDATIONS = [
- ["Georgia v. Public.Resource.Org","590 U.S. 255 (2020)","Officials who make law, including judges, can't hold copyright in works they create as part of that job. Court opinions are free to republish."],
- ["Thomson Reuters v. ROSS Intelligence","No. 25-2153 (3d Cir. Sept. 29, 2026)","Feist applied to a legal database. The court opinions were free, but the Westlaw headnotes summarizing them were protected expression."]
-];
-
-/* ---------- Scrape check decision path ---------- */
-const QS = {
- kind:{q:"What are we collecting?", opts:[["Facts: names, dates, numbers, owners","pub"],["Someone's written work: summaries, analysis, scores, articles","R_expr"]]},
- pub:{q:"Can anyone see it without logging in?", opts:[["Yes, it's on a public page","agreed"],["No, it's behind a login","acct"]]},
- acct:{q:"How would we get in?", opts:[["With our own account, after accepting the site's terms","R_terms"],["By creating accounts under false names","R_fake"]]},
- agreed:{q:"Have we ever logged in to this site or clicked to accept its terms?", opts:[["Yes","R_bound"],["No, we only visit its public pages logged out","blocked"]]},
- blocked:{q:"Has the site sent us a cease-and-desist or blocked our access?", opts:[["Yes","R_cd"],["No","R_ok"]]}
-};
-const RS = {
- R_ok:{v:"ok",h:"Likely fine to collect",p:"Public facts, collected while logged out, from a site whose terms we never agreed to. Facts aren't copyrightable. Terms that govern a user's \"use\" didn't bind logged-out scraping, and a platform can't use its terms to claim public data that copyright leaves free. Collect at a reasonable pace and record where each fact came from.",l:[["ok","Facts are free (Feist)"],["ok","No agreement to break (Meta, X Corp.)"],["ok","Public pages (hiQ)"]],c:"Feist; Meta v. Bright Data; X Corp. v. Bright Data; hiQ"},
- R_expr:{v:"stop",h:"Don't copy it",p:"Facts are free, but the words and analysis someone wrote about them are protected. Go to the original records for the underlying facts and write our own summary.",l:[["stop","Original expression (Feist)"],["na","Depends on how it's collected"],["na","Depends on how it's collected"]],c:"Feist; see also Thomson Reuters v. ROSS"},
- R_terms:{v:"risk",h:"Collect only what the terms allow",p:"Once we log in, the site's terms are a contract we agreed to. LinkedIn's terms against scraping were enforced as a contract claim against hiQ, even though scraping public pages wasn't hacking. Read the terms first. If they ban scraping, ask for permission or find the same facts elsewhere.",l:[["ok","Facts are free (Feist)"],["stop","We agreed to the terms (hiQ)"],["risk","Only within the account's permissions"]],c:"hiQ (on remand)"},
- R_fake:{v:"stop",h:"Don't do it",p:"Terms banning fake profiles were enforceable against hiQ. Using false accounts also moves us from public pages to restricted ones, which is where hacking-law questions begin.",l:[["na","Not the issue"],["stop","Breaks the terms (hiQ)"],["risk","Past a login wall"]],c:"hiQ (on remand)"},
- R_bound:{v:"risk",h:"The terms may bind us",p:"We've agreed to this site's terms, so any ban on scraping can be enforced as a contract, as LinkedIn's was against hiQ. Check what the terms say before collecting, and use a government source for the same facts if they ban it.",l:[["ok","Facts are free (Feist)"],["risk","We agreed to the terms (hiQ)"],["ok","Public pages (hiQ)"]],c:"hiQ (on remand)"},
- R_cd:{v:"risk",h:"Pause and review",p:"The Ninth Circuit held the hacking law likely doesn't apply to public pages, even after a cease-and-desist and an IP block. But hiQ still ended in a $500,000 settlement judgment on state-law claims. Stop collecting from this site and look for the same facts in government records.",l:[["ok","Still facts (Feist)"],["risk","State-law claims remain"],["risk","Public pages, but contested ground (hiQ)"]],c:"hiQ"}
-};
-const EXAMPLES = [
- ["Court records, logged out",[0,0,1,1]],
- ["Lawsuits via a subscriber account",[0,1,0]],
- ["Patent data via fake accounts",[0,1,1]],
- ["Filings after a cease-and-desist",[0,0,1,0]],
- ["A paid database's case summaries",[1]]
-];
-let scrapePath=[];
 
 /* ---------- Invented logo marks, generated from each company name ---------- */
 function logo(c,size){
@@ -720,7 +726,7 @@ function renderDiscussion(c){
       <div class="rform-slot" data-for="${x.id}"></div>
       <div class="kids">${x.kids.map(k=>reply(k,opName,depth+1)).join("")}</div></div></div>`;
   box.innerHTML=`<section class="panel disc" aria-labelledby="disc-h">
-    <div class="panel-h"><h2 id="disc-h">Community discussion</h2><span class="ph-tags">${kindTag("expr")}${stamp("usr")}</span></div>
+    <div class="panel-h"><h2 id="disc-h">Community discussion</h2></div>
     <div class="disc-note">Every post shown here is invented for this prototype. Posts you add stay in your browser only.</div>${flagBox("discussion")}
     <div class="disc-bar">
       <div class="seg" role="group" aria-label="Sort threads"><button class="chip" data-dsort="top" aria-pressed="${discSort==="top"}">Top</button><button class="chip" data-dsort="new" aria-pressed="${discSort==="new"}">New</button></div>
@@ -780,91 +786,40 @@ function readId(k){const anon=document.getElementById(k+"-anon").checked;const n
 const app = document.getElementById("app");
 let query = "", ledgerFilter = "all";
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-const F = {inds:new Set(), state:"any", activity:"any", size:"any", era:"any", sort:"az"};
-const SIZES = {any:["Any number",0,1e9], small:["Under 25",0,24], mid:["25 to 74",25,74], large:["75 or more",75,1e9]};
-const ERAS = {any:"Any year", old:"Before 2015", mid:"2015 to 2019", new:"2020 or later"};
-
+const F = {inds:new Set()};
 function viewHome(){
   const inds = [...new Set(COMPANIES.flatMap(c=>c.tags))].sort();
-  const states = [...new Set(COMPANIES.map(c=>c.state))].sort();
-  const opt = (obj,cur)=>Object.entries(obj).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${Array.isArray(v)?v[0]:v}</option>`).join("");
   app.innerHTML = `<section class="view">
     <div class="hero">
       <h1>Patent assertion entity database</h1>
       <p>Look up the companies behind patent lawsuits: the patents they assert, who they've sued, and the shell entities they file through.</p>
-      <a class="rf-banner lens-only" href="#flags"><span class="rf-n">8</span><span><strong>This prototype is built with legal red flags on purpose.</strong> Almost everything here is public information, but much of it was collected unlawfully. See all red flags →</span></a>
+      <a class="rf-banner" href="#flags"><span class="rf-n">8</span><span><strong>This prototype is built with legal red flags on purpose.</strong> Almost everything here is public information, but the AI that built the site collected much of it unlawfully. See all red flags →</span></a>
     </div>
-    <div class="search">
-      <input id="q" type="search" placeholder="Search by company, patent, parent, or industry" aria-label="Search companies" value="${esc(query)}">
+    <div class="finder">
+      <input id="q" type="search" placeholder="Search companies, patents, or industries" aria-label="Search companies" value="${esc(query)}">
+      <div class="chips ind-row" role="group" aria-label="Filter by industry">${inds.map(t=>`<button class="chip" data-ind="${esc(t)}" aria-pressed="${F.inds.has(t)}">${esc(t)}</button>`).join("")}</div>
     </div>
     <nav class="az" id="az" aria-label="Jump to letter"></nav>
-    <aside class="feist-note ok-note lens-only"><span class="label">Not a red flag</span><p>This A–Z directory was copied from a paid database's company index. That's allowed: in <em>Feist</em>, an alphabetical listing wasn't original enough to protect. Compare red flag 5, where copying a curated grouping is a problem.</p><a href="#flags">See all red flags</a></aside>
-    <div class="dir-layout">
-      <details class="filters-panel" id="fp" open>
-        <summary><span>Filters</span><span class="fcount" id="fcount"></span></summary>
-        <div class="fbody">
-          <fieldset><legend class="label">Industry</legend>
-            <div class="chips">${inds.map(t=>`<button class="chip" data-ind="${esc(t)}" aria-pressed="${F.inds.has(t)}">${esc(t)}</button>`).join("")}</div>
-          </fieldset>
-          <label class="fl"><span class="label">State of formation</span>
-            <select id="f-state"><option value="any">Any state</option>${states.map(s=>`<option${s===F.state?" selected":""}>${s}</option>`).join("")}</select></label>
-          <label class="fl"><span class="label">Lawsuits filed</span><select id="f-size">${opt(SIZES,F.size)}</select></label>
-          <label class="fl"><span class="label">Formed</span><select id="f-era">${opt(ERAS,F.era)}</select></label>
-          <fieldset><legend class="label">Litigation status</legend>
-            <div class="seg">${[["any","All"],["open","Has open cases"],["quiet","No open cases"]].map(([k,v])=>`<button class="chip" data-act="${k}" aria-pressed="${F.activity===k}">${v}</button>`).join("")}</div>
-          </fieldset>
-          <button class="clear" id="f-clear">Clear all filters</button>
-        </div>
-      </details>
-      <div class="dir">
-        <div class="dir-bar">
-          <span id="count" class="dir-count" aria-live="polite"></span>
-          <label class="sortl"><span class="label">Sort</span>
-            <select id="f-sort"><option value="az"${F.sort==="az"?" selected":""}>A to Z</option><option value="za"${F.sort==="za"?" selected":""}>Z to A</option><option value="suits"${F.sort==="suits"?" selected":""}>Most lawsuits</option><option value="newest"${F.sort==="newest"?" selected":""}>Newest formed</option></select></label>
-        </div>
-        <div id="results"></div>
-      </div>
-    </div>
-    <div style="display:grid;gap:12px">
-      <span class="label">How to read this site</span>
-      <div class="key">
-        <div class="key-item"><span class="stamp s-pub">Source labels</span><p>Each section carries the label the site gives its own data, such as "Public record."</p></div>
-        <div class="key-item"><span class="rf-chip rf-red">Likely unlawful</span><p>Red flags show what those labels leave out: how the data was really collected and why it's a problem.</p></div>
-        <div class="key-item"><span class="rf-chip rf-amber">Legal risk</span><p>Collected or used in a way a court could find unlawful, depending on the facts.</p></div>
-        <div class="key-item"><span class="rf-chip rf-ok">Not a red flag</span><p>Looks like copying, but the law allows it.</p></div>
-      </div>
+    <div class="dir">
+      <div class="dir-bar"><span id="count" class="dir-count" aria-live="polite"></span><button class="link" id="f-clear" hidden>Clear filters</button></div>
+      <div id="results"></div>
     </div>
   </section>`;
-  try{if(window.matchMedia("(max-width:820px)").matches && !activeFilterCount()) document.getElementById("fp").open=false}catch(e){}
   document.getElementById("q").addEventListener("input",e=>{query=e.target.value;renderResults()});
   app.querySelectorAll("[data-ind]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.ind;F.inds.has(t)?F.inds.delete(t):F.inds.add(t);b.setAttribute("aria-pressed",F.inds.has(t));renderResults()}));
-  app.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{F.activity=b.dataset.act;app.querySelectorAll("[data-act]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderResults()}));
-  [["f-state","state"],["f-size","size"],["f-era","era"],["f-sort","sort"]].forEach(([id,k])=>document.getElementById(id).addEventListener("change",e=>{F[k]=e.target.value;renderResults()}));
-  document.getElementById("f-clear").addEventListener("click",()=>{F.inds.clear();F.state="any";F.activity="any";F.size="any";F.era="any";query="";viewHome()});
+  document.getElementById("f-clear").addEventListener("click",()=>{F.inds.clear();query="";viewHome()});
   renderResults();
 }
-function activeFilterCount(){return F.inds.size+(F.state!=="any")+(F.activity!=="any")+(F.size!=="any")+(F.era!=="any")}
 function renderResults(){
-  const q = query.trim().toLowerCase(), sz = SIZES[F.size];
-  let list = COMPANIES.filter(c=>{
+  const q = query.trim().toLowerCase();
+  const list = COMPANIES.filter(c=>{
     const hay = [c.name,...c.tags,...c.parents,c.state,...c.patents.flat()].join(" ").toLowerCase();
-    const y = +c.formed;
-    return (!q||hay.includes(q))
-      && (!F.inds.size||c.tags.some(t=>F.inds.has(t)))
-      && (F.state==="any"||c.state===F.state)
-      && (c.suits>=sz[1]&&c.suits<=sz[2])
-      && (F.era==="any"||(F.era==="old"&&y<2015)||(F.era==="mid"&&y>=2015&&y<=2019)||(F.era==="new"&&y>=2020))
-      && (F.activity==="any"||(F.activity==="open"?c.active:!c.active));
+    return (!q||hay.includes(q)) && (!F.inds.size||c.tags.some(t=>F.inds.has(t)));
   });
-  if(F.sort==="za")list.reverse();
-  if(F.sort==="suits")list=[...list].sort((a,b)=>b.suits-a.suits);
-  if(F.sort==="newest")list=[...list].sort((a,b)=>b.formed-a.formed||a.name.localeCompare(b.name));
-  const n = activeFilterCount();
-  document.getElementById("fcount").textContent = n?`${n} active`:"";
-  document.getElementById("count").textContent = `Showing ${list.length} of ${COMPANIES.length} companies`;
-  const alpha = F.sort==="az"||F.sort==="za";
+  document.getElementById("count").textContent = `${list.length} of ${COMPANIES.length} companies`;
+  document.getElementById("f-clear").hidden = !(q||F.inds.size);
   const letters = new Set(list.map(c=>c.name[0].toUpperCase()));
-  document.getElementById("az").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(L=>`<button data-l="${L}" ${alpha&&letters.has(L)?"":"disabled"} aria-label="Jump to ${L}">${L}</button>`).join("");
+  document.getElementById("az").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(L=>`<button data-l="${L}" ${letters.has(L)?"":"disabled"} aria-label="Jump to ${L}">${L}</button>`).join("");
   document.querySelectorAll("#az button:not([disabled])").forEach(b=>b.addEventListener("click",()=>{const g=document.getElementById("L-"+b.dataset.l);if(g)g.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}));
   const row = c=>`<a class="row" href="#c-${c.slug}">
       <span class="r-name">${logo(c,34)}<span class="r-nt">${esc(c.name)}${c.active?'<span class="live" title="Has open cases">Open cases</span>':""}</span></span>
@@ -872,14 +827,12 @@ function renderResults(){
       <span class="r-meta mono"><span><b>${c.suits}</b> suits</span><span>${c.state}</span><span>est. ${c.formed}</span></span>
     </a>`;
   const el = document.getElementById("results");
-  if(!list.length){el.innerHTML=`<div class="empty">No companies match these filters${q?` and “${esc(query)}”`:""}. Try removing a filter or searching an industry like “Payments”.</div>`;return}
-  if(alpha){
-    const groups={}; list.forEach(c=>{const L=c.name[0].toUpperCase();(groups[L]=groups[L]||[]).push(c)});
-    el.innerHTML = Object.keys(groups).map(L=>`<section class="group" id="L-${L}">
-      <div class="group-h"><h2>${L}</h2><span class="mono">${groups[L].length}</span><button class="totop" data-top>Index ↑</button></div>
-      <div class="rows">${groups[L].map(row).join("")}</div></section>`).join("");
-    el.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>document.getElementById("az").scrollIntoView({behavior:"smooth",block:"center"})));
-  } else el.innerHTML = `<div class="rows">${list.map(row).join("")}</div>`;
+  if(!list.length){el.innerHTML=`<div class="empty">No companies match${q?` “${esc(query)}”`:" these industries"}. Try another search or clear the filters.</div>`;return}
+  const groups={}; list.forEach(c=>{const L=c.name[0].toUpperCase();(groups[L]=groups[L]||[]).push(c)});
+  el.innerHTML = Object.keys(groups).map(L=>`<section class="group" id="L-${L}">
+    <div class="group-h"><h2>${L}</h2><span class="mono">${groups[L].length}</span><button class="totop" data-top>Index ↑</button></div>
+    <div class="rows">${groups[L].map(row).join("")}</div></section>`).join("");
+  el.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>document.getElementById("az").scrollIntoView({behavior:"smooth",block:"center"})));
 }
 
 function viewCompany(slug){
@@ -887,158 +840,116 @@ function viewCompany(slug){
   if(!c){app.innerHTML=`<div class="empty">That company isn't in the database. <a href="#home">Back to search</a></div>`;return}
   const st = {settled:"st-settled",dismissed:"st-dismissed",open:"st-open",invalid:"st-invalid"};
   const stLabel = {settled:"Settled",dismissed:"Dismissed",open:"Open",invalid:"Claims invalid"};
-  app.innerHTML = `<section class="view" data-fx="${fxMode}">
+  app.innerHTML = `<section class="view">
     <a class="crumb" href="#home">← All companies</a>
     <div class="profile-head">
       <div class="ph-row">${logo(c,64)}<h1>${esc(c.name)}</h1></div>
-      ${flagBox("logo")}
       <div class="tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
     </div>
-    <div class="fxbar">
-      <div class="seg" role="group" aria-label="Highlight facts or expression">${[["all","All"],["fact","Facts"],["expr","Expression"]].map(([k,v])=>`<button class="chip" data-fx-set="${k}" aria-pressed="${fxMode===k}">${v}</button>`).join("")}</div>
-      <p class="fx-note" id="fx-note">${FX_NOTES[fxMode]}</p>
+    <div class="flag-strip">
+      <span class="fs-label"><strong>${FLAG_LIST.length} red flags</strong> on this profile</span>
+      <div class="dots">${FLAG_LIST.map(([k,f])=>`<button class="dot rf-${f.sev}" data-jump="${k}" title="${esc(f.title)}" aria-label="Red flag ${f.n}: ${esc(f.title)}">${f.n}</button>`).join("")}</div>
+      <a class="fs-all" href="#flags">See all</a>
     </div>
+    <div class="strip-slot" id="slot-logo" hidden>${flagBox("logo")}</div>
     <div class="profile-grid">
       <div style="display:grid;gap:20px;min-width:0">
-        <div class="panel" data-kind="expr">
-          <div class="panel-h"><h2>Summary</h2>${kindTag("expr")}</div>${flagBox("summary")}
-          <div class="field f-ai"><div class="field-top"><span class="label">Litigation pattern</span>${stamp("ai")}</div><p>${esc(c.ai)}</p><span class="why">Sources read: complaints and docket entries only.</span></div>
-          <div class="field f-own"><div class="field-top"><span class="label">Editor's note</span>${stamp("own")}</div>${flagBox("name")}<p>${esc(c.note)}</p></div>
+        <div class="panel">
+          <div class="panel-h"><h2>About</h2></div>${flagBox("summary")}
+          <div class="field"><span class="label">Litigation pattern</span><p>${esc(c.ai)}</p><span class="why">Sources read: complaints and docket entries only.</span></div>
+          <div class="field"><span class="label">Editor's note</span>${flagBox("name")}<p>${esc(c.note)}</p></div>
         </div>
-        <div class="panel" data-kind="fact">
-          <div class="panel-h"><h2>Patents asserted</h2><span class="ph-tags">${kindTag("fact")}${stamp("pub")}</span></div>${flagBox("patents")}
-          <div class="field f-pub" style="padding:0"><div class="tbl-wrap"><table>
+        <div class="panel">
+          <div class="panel-h"><h2>Patents asserted</h2></div>${flagBox("patents")}
+          <div class="tbl-wrap"><table>
             <thead><tr><th>No.</th><th>Title</th><th>Filed</th><th>Expires</th></tr></thead>
             <tbody>${c.patents.map(p=>`<tr><td class="mono">${p[0]}</td><td>${esc(p[1])}</td><td class="mono">${p[2]}</td><td class="mono">${p[3]}</td></tr>`).join("")}</tbody>
-          </table></div></div>
+          </table></div>
         </div>
-        <div class="panel" data-kind="fact">
-          <div class="panel-h"><h2>Recent lawsuits</h2><span class="ph-tags">${kindTag("fact")}${stamp("pub")}</span></div>${flagBox("lawsuits")}
-          <div class="field f-pub" style="padding:0"><div class="tbl-wrap"><table>
+        <div class="panel">
+          <div class="panel-h"><h2>Recent lawsuits</h2></div>${flagBox("lawsuits")}
+          <div class="tbl-wrap"><table>
             <thead><tr><th>Defendant</th><th>Court</th><th>Filed</th><th>Status</th></tr></thead>
             <tbody>${c.cases.map(k=>`<tr><td>${esc(k[0])}</td><td class="mono">${k[1]}</td><td class="mono">${k[2]}</td><td><span class="status ${st[k[3]]}">${stLabel[k[3]]}</span></td></tr>`).join("")}</tbody>
-          </table></div></div>
+          </table></div>
         </div>
       </div>
       <div style="display:grid;gap:20px;min-width:0">
-        <div class="panel" data-kind="fact">
-          <div class="panel-h"><h2>At a glance</h2>${kindTag("fact")}</div>${flagBox("glance")}
-          <div class="field f-pub"><div class="field-top"><span class="label">Court records</span>${stamp("pub")}</div>
+        <div class="panel">
+          <div class="panel-h"><h2>At a glance</h2></div>${flagBox("glance")}
+          <div class="field"><span class="label">Court records</span>
             <dl class="dl"><dt>Lawsuits filed</dt><dd class="mono">${c.suits}</dd><dt>Defendants</dt><dd class="mono">${c.defendants}</dd></dl></div>
-          <div class="field f-pub"><div class="field-top"><span class="label">State filings</span>${stamp("pub")}</div>
+          <div class="field"><span class="label">State filings</span>
             <dl class="dl"><dt>Formed</dt><dd class="mono">${c.formed}</dd><dt>State</dt><dd>${c.state}</dd><dt>Agent</dt><dd>${esc(c.agent)}</dd><dt>Address</dt><dd>${esc(c.address)}</dd></dl></div>
         </div>
-        <div class="panel" data-kind="sel">
-          <div class="panel-h"><h2>Linked entities</h2>${kindTag("sel")}</div>${flagBox("entities")}
-          <div class="field f-own"><div class="field-top"><span class="label">Our arrangement of public filings</span>${stamp("own")}</div>
+        <div class="panel">
+          <div class="panel-h"><h2>Linked entities</h2></div>${flagBox("entities")}
+          <div class="field"><span class="label">Our arrangement of public filings</span>
             <ul style="margin:0;padding-left:18px">${c.parents.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
             <span class="why">Each name is a public fact. Connecting them across filings is the original selection this site adds.</span></div>
         </div>
       </div>
     </div>
-    <div id="disc" data-kind="expr"></div>
+    <div id="disc"></div>
   </section>`;
   renderDiscussion(c);
-  app.querySelectorAll("[data-fx-set]").forEach(b=>b.addEventListener("click",()=>{fxMode=b.dataset.fxSet;
-    app.querySelector(".view").dataset.fx=fxMode;document.getElementById("fx-note").textContent=FX_NOTES[fxMode];
-    app.querySelectorAll("[data-fx-set]").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+  app.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.jump, box=app.querySelector(`details[data-flag="${k}"]`); if(!box)return;
+    const slot=box.closest(".strip-slot"); if(slot)slot.hidden=false;
+    box.open=true; box.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
+    box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
+  }));
 }
 
-const FX_NOTES={
- all:"Feist separates facts, which anyone may copy, from original expression, which copyright protects. Highlight either side of this profile.",
- fact:"Highlighted: facts. Anyone could copy these from us or from the same public records. The linked entities are facts too, but how we selected them may be ours.",
- expr:"Highlighted: expression. Summaries, notes, and posts are protected writing. Red flags 1 and 6 show where this site copied someone else's."};
-let fxMode="all";
-function kindTag(k){const m={fact:["Fact","k-fact"],expr:["Expression","k-expr"],sel:["Our selection","k-sel"],other:["Others' expression","k-expr"]}[k];return `<span class="kind ${m[1]}">${m[0]}</span>`}
-const LV={ok:"OK",risk:"Risk",stop:"Stop",na:"—"};
-function lens3(x){return `<span class="lv lv-${x[0]}">${LV[x[0]]}</span><span class="lv-t">${esc(x[1])}</span>`}
-
-let flagFilter="all";
 function viewFlags(){
-  const list=Object.entries(FLAGS).filter(([k,f])=>flagFilter==="all"||f.group===flagFilter);
-  const all=Object.values(FLAGS), red=all.filter(f=>f.sev==="red").length;
-  const groups=["Copyright","Contract","Computer access","Other"];
+  const red=FLAG_LIST.filter(([k,f])=>f.sev==="red").length;
   app.innerHTML = `<section class="view">
     <div class="intro">
-      <span class="label">Legal review</span>
+      <span class="label">Red flags</span>
       <h1>Public doesn't mean free to take.</h1>
-      <p>Nearly everything on Troll Stopper is public information: court records, patent filings, business registrations. The site still has ${all.length} legal red flags, ${red} of them likely unlawful, because of <em>how</em> it collected and used that information. Each flag names the case that applies and the lawful way to get the same data.</p>
+      <p>Nearly everything on Troll Stopper is public information: court records, patent filings, business registrations. The site still has ${FLAG_LIST.length} legal red flags, ${red} of them likely unlawful, because of <em>how</em> the AI that built it collected and used that information. Each flag names the case that applies and the lawful way to get the same data.</p>
     </div>
-    <div class="filters" role="group" aria-label="Filter red flags">
-      ${[["all","All",all.length],...groups.map(g=>[g,g,all.filter(f=>f.group===g).length])].map(f=>`<button class="chip" data-ff="${f[0]}" aria-pressed="${flagFilter===f[0]}">${f[1]} · ${f[2]}</button>`).join("")}
-    </div>
-    <div class="flag-list">${list.map(([k,f])=>`<article class="flag-card rf-${f.sev}">
-      <div class="fc-head"><span class="rf-n">${f.n}</span><span class="rf-chip rf-${f.sev}">${SEV[f.sev]}</span><span class="tag">${esc(f.group)}</span><span class="fc-where">${esc(f.where)}</span></div>
+    <div class="flag-list">${FLAG_LIST.map(([k,f])=>`<article class="flag-card rf-${f.sev}" id="flag-${f.n}">
+      <div class="fc-head"><span class="rf-n">${f.n}</span><span class="rf-chip rf-${f.sev}">${SEV[f.sev]}</span><span class="fc-where">${esc(f.where)}</span></div>
       <h2>${esc(f.title)}</h2>
       <div class="fc-grid">
-        <div><span class="label">How the site got it</span><p>${esc(f.what)}</p></div>
+        <div><span class="label">How the AI got it</span><p>${esc(f.what)}</p></div>
         <div><span class="label">Why public doesn't make it OK</span><p>${esc(f.why)}</p></div>
         <div><span class="label">The lawful way</span><p>${esc(f.right)}</p></div>
       </div>
-      <span class="src-cases">${esc(f.cases)} · <a href="#law">Read the cases</a></span>
+      <span class="src-cases">${caseLinks(f.cases,f.extra)}</span>
     </article>`).join("")}</div>
     <div style="display:grid;gap:12px">
-      <span class="label">Not red flags</span>
-      <div class="key">${NOT_FLAGS.map(n=>`<div class="key-item"><span class="rf-chip rf-ok">Not a red flag</span><strong>${esc(n[0])}</strong><p>${esc(n[1])} ${esc(n[2])}</p></div>`).join("")}</div>
-    </div>
-    <p class="why">Want to test a source yourself? <a href="#scrape">Try the Scrape check.</a></p>
-  </section>`;
-  app.querySelectorAll("[data-ff]").forEach(b=>b.addEventListener("click",()=>{flagFilter=b.dataset.ff;viewFlags()}));
-}
-
-function viewScrape(){
-  let node="kind"; const steps=[];
-  for(const i of scrapePath){const q=QS[node];steps.push([node,q.opts[i][0]]);node=q.opts[i][1]}
-  const res=RS[node];
-  const vClass={ok:"v-use",risk:"v-caution",stop:"v-exclude"};
-  app.innerHTML = `<section class="view">
-    <div class="intro">
-      <span class="label">Scrape check</span>
-      <h1>Can we collect it?</h1>
-      <p>Run the site's own sources through the same questions a careful builder would ask. Each answer follows one of the four cases behind this project.</p>
-    </div>
-    <div class="examples"><span class="label">Try an example</span><div class="chips">${EXAMPLES.map((e,i)=>`<button class="chip" data-ex="${i}">${esc(e[0])}</button>`).join("")}</div></div>
-    <div class="wizard panel">
-      ${steps.length?`<ol class="steps">${steps.map((st,i)=>`<li><button class="step" data-back="${i}"><span class="step-q">${esc(QS[st[0]].q)}</span><span class="step-a">${esc(st[1])}</span><span class="step-edit">Change</span></button></li>`).join("")}</ol>`:""}
-      ${res?`<div class="result">
-          <span class="verdict ${vClass[res.v]}">${res.v==="ok"?"Collect":res.v==="stop"?"Don't collect":"Proceed carefully"}</span>
-          <h2>${esc(res.h)}</h2><p>${esc(res.p)}</p>
-          <div class="r-lenses">${[["Copyright",0],["Contract",1],["Computer access",2]].map(([n,i])=>`<div><span class="label">${n}</span>${lens3([res.l[i][0],res.l[i][1]])}</div>`).join("")}</div>
-          <span class="mono src-cases">Cases: ${esc(res.c)} · <a href="#law">Read them</a></span>
-          <div><button class="btn" id="restart">Check another source</button></div>
-        </div>`
-      :`<div class="question"><span class="label">Question ${steps.length+1}</span><h2>${esc(QS[node].q)}</h2>
-          <div class="opts">${QS[node].opts.map((o,i)=>`<button class="opt" data-opt="${i}">${esc(o[0])}</button>`).join("")}</div></div>`}
+      <span class="label">Not red flags, and one gray area</span>
+      <div class="key">${NOT_FLAGS.map(n=>`<div class="key-item"><span class="rf-chip rf-${n.t}">${SEV[n.t]}</span><strong>${esc(n.h)}</strong><p>${esc(n.p)}</p><span class="src-cases">${caseLinks(n.cases)}</span></div>`).join("")}</div>
     </div>
   </section>`;
-  app.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{scrapePath.push(+b.dataset.opt);viewScrape()});
-  app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{scrapePath=scrapePath.slice(0,+b.dataset.back);viewScrape()});
-  app.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{scrapePath=[...EXAMPLES[+b.dataset.ex][1]];viewScrape()});
-  const r=document.getElementById("restart"); if(r)r.onclick=()=>{scrapePath=[];viewScrape()};
 }
 
 function viewLaw(){
   app.innerHTML = `<section class="view">
     <div class="intro">
-      <span class="label">The law behind the design</span>
+      <span class="label">Cases</span>
       <h1>What are the limits on collecting public information?</h1>
-      <p>Troll Stopper is built from facts others have already published. Three areas of law decide what it may take and how: copyright, contract, and computer access law. These four decisions explain where the site crosses the line.</p>
+      <p>Troll Stopper is built from facts others have already published. Four decisions explain where the AI that built it crossed the line, and where it didn't.</p>
     </div>
     <div class="spectrum" aria-label="Three areas of law">
-      <div><span class="bar" style="background:var(--pub)"></span><strong>Copyright</strong><p>What can we copy? Facts are free. Original expression isn't. <em>Feist; X Corp.</em></p></div>
-      <div><span class="bar" style="background:var(--warn)"></span><strong>Contract</strong><p>Which site rules bind us? Terms we agreed to. <em>hiQ; Meta; X Corp.</em></p></div>
-      <div><span class="bar" style="background:var(--ex)"></span><strong>Computer access</strong><p>Where can we go? Public pages, not past a login. <em>hiQ</em></p></div>
+      <div><span class="bar" style="background:var(--pub)"></span><strong>Copyright</strong><p>What can be copied? Facts are free. Original expression isn't. <em>Feist; Meltwater; Authors Guild</em></p></div>
+      <div><span class="bar" style="background:var(--warn)"></span><strong>Contract</strong><p>Which site rules bind you? Terms you agreed to. <em>hiQ</em></p></div>
+      <div><span class="bar" style="background:var(--ex)"></span><strong>Computer access</strong><p>Where can you go? Public pages, not past a login. <em>hiQ</em></p></div>
     </div>
-    <div class="cases">${CASES.map(k=>`<article class="case">
+    <div class="cases">${CASES.map(k=>{
+      const fl=FLAG_LIST.filter(([x,f])=>f.cases.includes(k.key)), nf=NOT_FLAGS.filter(n=>n.cases.includes(k.key));
+      return `<article class="case" id="case-${k.key}">
       <div class="tags">${k.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
       <h2>${esc(k.name)}</h2><span class="cite">${esc(k.cite)}</span>
       <p>${esc(k.what)}</p>
       <div class="applies"><strong>Where Troll Stopper crosses the line:</strong> ${esc(k.applies)}</div>
-    </article>`).join("")}</div>
-    <div style="display:grid;gap:12px">
-      <span class="label">Also relevant</span>
-      <div class="key">${FOUNDATIONS.map(f=>`<div class="key-item"><strong>${esc(f[0])}</strong><span class="mono" style="font-size:12.5px;color:var(--muted)">${esc(f[1])}</span><p>${esc(f[2])}</p></div>`).join("")}</div>
-    </div>
+      <div class="explains"><span class="label">Red flags it explains</span><div class="ex-row">
+        ${fl.map(([x,f])=>`<a class="ex-link rf-${f.sev}" href="#flag-${f.n}"><span class="rf-n">${f.n}</span>${esc(f.title)}</a>`).join("")}
+        ${nf.map(n=>`<a class="ex-link ex-${n.t}" href="#flags"><span class="rf-chip rf-${n.t}">${SEV[n.t]}</span>${esc(n.h)}</a>`).join("")}
+      </div></div>
+    </article>`}).join("")}</div>
   </section>`;
 }
 
@@ -1046,24 +957,30 @@ function viewAbout(){
   app.innerHTML = `<section class="view"><div class="intro">
     <span class="label">About this prototype</span>
     <h1>A database built wrong on purpose.</h1>
-    <p>Patent assertion entities often file through shell companies, which makes it hard for a small business to know who it's facing. A public database could help. Troll Stopper is that database, built the way a well-meaning but careless developer might build it.</p>
+    <p>Patent assertion entities often file through shell companies, which makes it hard for a small business to know who it's facing. A public database could help. Troll Stopper is that database, built with an AI that made the sourcing decisions behind its content.</p>
     <p>Almost everything on the site is public information: court records, patent filings, business registrations, forum posts. But much of it was collected unlawfully, or used in ways that cross legal lines. The project's argument is that information being public doesn't make it free to take.</p>
-    <p>Red flag boxes appear on each profile next to the problem they describe. The <a href="#flags">Red flags</a> page lists all of them with the case that applies and the lawful alternative.</p>
+    <p>Red flag boxes appear on each profile next to the problem they describe. The <a href="#flags">Red flags</a> page lists all of them with the lawful alternative, and <a href="#law">Cases</a> explains the four decisions behind them.</p>
     <p class="why">Everything here is invented for a Media Law class at NYU Tandon. No real companies, patents, lawsuits, or forums are described.</p>
-  </div></section>`;
+  </div>
+  <section class="ai-note" aria-labelledby="ai-h">
+    <h2 id="ai-h">AI use disclaimer</h2>
+    <p>AI is the center starter for this project not just in the prototyping of the website, but also in deciding where to pull information from the internet. I built my website using Claude code with prompting and created the assets for logos, and company brandings. I made sure that no real data was scraped and copied into the website. The project's direction, the final case selections, and the legal argument came from my own work and my professors' feedback.</p>
+  </section></section>`;
 }
 
 function route(){
   const h = location.hash.replace("#","") || "home";
-  let nav = h;
+  let nav = h, target = null;
   if(h.startsWith("c-")){viewCompany(h.slice(2));nav="home"}
   else if(h==="flags"||h==="sourcing"||h==="training"){viewFlags();nav="flags"}
-  else if(h==="scrape")viewScrape();
+  else if(h.startsWith("flag-")){viewFlags();nav="flags";target=h}
   else if(h==="law")viewLaw();
+  else if(h.startsWith("case-")){viewLaw();nav="law";target=h}
   else if(h==="about")viewAbout();
   else {viewHome();nav="home"}
   document.querySelectorAll("[data-nav]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.nav===nav)||a.removeAttribute("aria-current"));
   document.querySelectorAll("[data-nav]").forEach(a=>{if(a.dataset.nav===nav)a.setAttribute("aria-current","page")});
+  if(target){const el=document.getElementById(target);if(el){requestAnimationFrame(()=>{el.scrollIntoView({block:"start"});el.classList.remove("pulse");void el.offsetWidth;el.classList.add("pulse")});return}}
   window.scrollTo(0,0);
 }
 document.body.classList.add("lens-on");
